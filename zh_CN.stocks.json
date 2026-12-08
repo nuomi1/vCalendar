@@ -1,5 +1,15 @@
 [
   {
+    "code": "688815",
+    "instrumentType": "科",
+    "issuanceDate": "2026-12-16",
+    "issuancePrice": null,
+    "listingDate": null,
+    "market": "SH",
+    "name": "羲禾科技",
+    "publicationDate": "2026-12-18"
+  },
+  {
     "code": "301639",
     "instrumentType": "创",
     "issuanceDate": "2026-12-10",
@@ -7,6 +17,16 @@
     "listingDate": null,
     "market": "SZ",
     "name": "优邦科技",
+    "publicationDate": "2026-12-14"
+  },
+  {
+    "code": "920097",
+    "instrumentType": "北",
+    "issuanceDate": "2026-12-09",
+    "issuancePrice": 13.49,
+    "listingDate": null,
+    "market": "BJ",
+    "name": "泓毅股份",
     "publicationDate": "2026-12-14"
   },
   {
@@ -26,7 +46,7 @@
     "issuancePrice": 97.53,
     "listingDate": "2026-12-08",
     "market": "SZ",
-    "name": "猎奇智能",
+    "name": "N猎奇",
     "publicationDate": "2026-11-30"
   },
   {
