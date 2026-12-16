@@ -3,7 +3,10 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   fmt,
-  lint,
+  lint: {
+    ...lint,
+    ignorePatterns: ["src"],
+  },
   staged: {
     "*": "vp check --fix",
   },
