@@ -3,6 +3,7 @@ import { createICS, createJSON, fetchBondIPO, fetchREITsIPO, fetchStockIPO, getU
 
 /**
  * 验证 IPO 记录的发行日是否存在。
+ *
  * @param record - IPO 记录
  * @param code - 证券代码（用于错误信息）
  * @throws 发行日缺失时抛出 Error
@@ -15,6 +16,7 @@ function validateIssuanceDate(record: IPORecord): void {
 
 /**
  * 检查是否存在重复的 UID（证券代码+市场）。
+ *
  * @param records - IPO 记录数组
  * @throws 存在重复 UID 时抛出 Error
  */
@@ -31,6 +33,7 @@ function checkDuplicateUID(records: IPORecord[]): void {
 
 /**
  * 将 IPO 记录导出为 ICS 日历文件。
+ *
  * @param records - IPO 记录数组
  * @param filename - 输出文件路径
  * @param category - 证券类型标识（股票/可转债/REITs）
@@ -44,6 +47,7 @@ async function exportICS(records: IPORecord[], filename: string, category: strin
 
 /**
  * 将 IPO 记录导出为格式化 JSON 文件。
+ *
  * @param records - IPO 记录数组
  * @param filename - 输出文件路径
  */
@@ -54,6 +58,7 @@ async function exportJSON(records: IPORecord[], filename: string): Promise<void>
 
 /**
  * 对 IPO 记录进行数据验证和预处理。
+ *
  * @param records - IPO 记录数组
  * @returns 验证后的记录数组
  * @throws 发行日缺失时抛出 Error
@@ -66,13 +71,14 @@ function processRecords(records: IPORecord[]): IPORecord[] {
 }
 
 /**
- * 生成 A 股 IPO 日历文件（ICS + JSON）。
- * 同时输出股票、债券、REITs 三个类别的日历。
- * @param data - 包含 stocks、bonds、reits 数组的输入数据
+ * 生成 A 股 IPO 日历文件（ICS + JSON）。 同时输出股票、债券、REITs 三个类别的日历。
+ *
  * @example
- * await generateCalendar(
+ *   await generateCalendar(
  *   { stocks: [...], bonds: [...], reits: [...] }
- * );
+ *   );
+ *
+ * @param data - 包含 stocks、bonds、reits 数组的输入数据
  */
 export async function generateCalendar(data: InputData): Promise<void> {
   const stocks = processRecords(data.stocks);

@@ -23,9 +23,7 @@ const FRACTION_DIGITS = 2;
 // 代码前缀查找表
 // ============================================================================
 
-/**
- * 代码前缀规则
- */
+/** 代码前缀规则 */
 interface CodePrefixRule {
   /** 代码前缀 */
   prefix: string;
@@ -36,16 +34,15 @@ interface CodePrefixRule {
 }
 
 /**
- * 代码前缀查找表
- * 按前缀长度降序排列，确保匹配时优先使用更长的前缀
+ * 代码前缀查找表 按前缀长度降序排列，确保匹配时优先使用更长的前缀
  *
  * 数据来源：
+ *
  * - 上交所：上海证券交易所证券交易业务指南第4号——证券代码段分配指南（2026年第1次修订）
  *   https://www.sse.com.cn/lawandrules/guide/stock/jyglywznylc/zn/c/c_20260313_10811730.shtml
  * - 深交所：深圳证券交易所证券代码区间表（2026年3月修订）
  *   https://www.szse.cn/marketServices/technicalservice/doc/P020260306733846760075.pdf
- * - 北交所：北京证券交易所 全国中小企业股份转让系统证券代码、证券简称编制指引（2024年4月22日施行）
- *   https://www.bse.cn/jygl_list/200021626.html
+ * - 北交所：北京证券交易所 全国中小企业股份转让系统证券代码、证券简称编制指引（2024年4月22日施行） https://www.bse.cn/jygl_list/200021626.html
  */
 const CODE_PREFIX_RULES: CodePrefixRule[] = [
   // 上交所 - 主板 (600, 601, 603, 605)
@@ -95,6 +92,7 @@ const CODE_PREFIX_RULES: CodePrefixRule[] = [
 
 /**
  * 根据证券代码推断所属交易所市场。
+ *
  * @param code - 证券代码
  * @returns 市场标识：'SH' 上交所、'SZ' 深交所、'BJ' 北交所
  * @throws 无法识别的证券代码时抛出 Error
@@ -109,6 +107,7 @@ export function inferMarket(code: string): Market {
 
 /**
  * 根据证券代码推断证券类型。
+ *
  * @param code - 证券代码
  * @returns 证券类型标识：'上' 上交所、'科' 科创板、'深' 深交所、'创' 创业板、'北' 北交所、'债' 债券、'REITs' REITs
  * @throws 无法识别的证券代码时抛出 Error
@@ -123,6 +122,7 @@ export function inferInstrumentType(code: string): InstrumentType {
 
 /**
  * 格式化日期为 YYYY-MM-DD 字符串。
+ *
  * @param date - Date 对象
  * @returns 格式化后的日期字符串
  */
@@ -132,6 +132,7 @@ export function formatDate(date: Date): string {
 
 /**
  * 解析日期字符串为 Date 对象。
+ *
  * @param dateStr - 日期字符串
  * @returns Date 对象
  */
@@ -141,6 +142,7 @@ function parseDate(dateStr: string): Date {
 
 /**
  * 获取动态日期过滤起始日期：上二周的第一天（周日为第一天）。
+ *
  * @returns 格式为 YYYY-MM-DD
  */
 function getDateFilterStart(): string {
@@ -149,6 +151,7 @@ function getDateFilterStart(): string {
 
 /**
  * 生成日历事件的摘要标题。
+ *
  * @param record - IPO 记录
  * @returns 格式化的摘要，如【科】海光信息 688865.SH
  */
@@ -162,6 +165,7 @@ export function formatSummary(record: IPORecord): string {
 
 /**
  * 将价格四舍五入到两位小数。
+ *
  * @param price - 待处理的价格
  * @returns 四舍五入后的价格
  */
@@ -169,16 +173,14 @@ export function roundPrice(price: number): number {
   return math.round(price, FRACTION_DIGITS);
 }
 
-/**
- * 将值序列化为 canonical JSON，2 空格缩进，末尾加换行。
- * 序列化结果为假值时返回空字符串加换行。
- */
+/** 将值序列化为 canonical JSON，2 空格缩进，末尾加换行。 序列化结果为假值时返回空字符串加换行。 */
 export function stringify(value: unknown): string {
   return (_stringify(value, undefined, 2) || "") + "\n";
 }
 
 /**
  * 生成日历事件的详细描述。
+ *
  * @param record - IPO 记录
  * @returns 多行描述字符串，包含发行价、公布日、上市日
  */
@@ -193,9 +195,8 @@ export function formatDescription(record: IPORecord): string {
 }
 
 /**
- * 将 IPO 记录数组序列化为格式化的 JSON 字符串。
- * 使用 canonical-json 库输出 RFC 8785 兼容的确定性 JSON。
- * 输出字段按字母排序，包含推断的市场和证券类型。
+ * 将 IPO 记录数组序列化为格式化的 JSON 字符串。 使用 canonical-json 库输出 RFC 8785 兼容的确定性 JSON。 输出字段按字母排序，包含推断的市场和证券类型。
+ *
  * @param records - IPO 记录数组
  * @returns 格式化的 JSON 字符串（2 空格缩进）
  */
@@ -217,9 +218,8 @@ export function createJSON(records: IPORecord[]): string {
 }
 
 /**
- * 将 IPO 记录数组序列化为 ICS 日历字符串。
- * 使用 ical-generator 库生成 RFC 5545 兼容的日历。
- * 事件时间固定为 09:30-10:00（非全天事件）。
+ * 将 IPO 记录数组序列化为 ICS 日历字符串。 使用 ical-generator 库生成 RFC 5545 兼容的日历。 事件时间固定为 09:30-10:00（非全天事件）。
+ *
  * @param records - IPO 记录数组
  * @param category - 证券类型标识（股票/可转债/REITs），用于日历名称
  * @returns ICS 格式的日历字符串
@@ -252,6 +252,7 @@ export function createICS(records: IPORecord[], category: string): string {
 
 /**
  * 生成唯一标识符（证券代码+市场）。
+ *
  * @param record - IPO 记录
  * @returns 唯一标识符，如 '600000.SH'
  */
@@ -265,9 +266,7 @@ export function getUID(record: IPORecord): string {
 // 东方财富 API 配置
 // ============================================================================
 
-/**
- * IPO API 查询配置
- */
+/** IPO API 查询配置 */
 interface IPOQueryConfig {
   reportName: string;
   columns: string;
@@ -309,9 +308,7 @@ const REITS_IPO_CONFIG: IPOQueryConfig = {
     "NEW_DISCOUNT_RATIO~09~SECURITY_CODE,NEW_CHANGE_RATE~09~SECURITY_CODE,NEW_DIVIDEND_RATE_TTM~09~SECURITY_CODE",
 };
 
-/**
- * 复用的 ofetch 实例
- */
+/** 复用的 ofetch 实例 */
 const eastMoneyAPI = ofetch.create({
   baseURL: "https://datacenter-web.eastmoney.com/api",
   responseType: "json",
@@ -319,6 +316,7 @@ const eastMoneyAPI = ofetch.create({
 
 /**
  * 构建东方财富 API 查询参数
+ *
  * @param config - IPO 类型特定的配置
  * @returns 完整的 query 对象
  */
@@ -347,6 +345,7 @@ function buildIPOQuery(config: IPOQueryConfig): Record<string, unknown> {
 
 /**
  * 将股票 IPO 原始数据转换为 IPORecord。
+ *
  * @param data - 股票 IPO 原始数据
  * @returns IPORecord
  */
@@ -363,6 +362,7 @@ function convertStockIPO(data: StockIPOData): IPORecord {
 
 /**
  * 将可转债 IPO 原始数据转换为 IPORecord。
+ *
  * @param data - 可转债 IPO 原始数据
  * @returns IPORecord
  */
@@ -379,6 +379,7 @@ function convertBondIPO(data: BondIPOData): IPORecord {
 
 /**
  * 将 REITs IPO 原始数据转换为 IPORecord。
+ *
  * @param data - REITs IPO 原始数据
  * @returns IPORecord
  */
@@ -405,6 +406,7 @@ interface EastMoneyResponse<T> {
 
 /**
  * 从东方财富获取股票 IPO 数据。
+ *
  * @returns IPORecord 数组
  */
 export async function fetchStockIPO(): Promise<IPORecord[]> {
@@ -416,6 +418,7 @@ export async function fetchStockIPO(): Promise<IPORecord[]> {
 
 /**
  * 从东方财富获取可转债 IPO 数据。
+ *
  * @returns IPORecord 数组
  */
 export async function fetchBondIPO(): Promise<IPORecord[]> {
@@ -427,6 +430,7 @@ export async function fetchBondIPO(): Promise<IPORecord[]> {
 
 /**
  * 从东方财富获取 REITs IPO 数据。
+ *
  * @returns IPORecord 数组
  */
 export async function fetchREITsIPO(): Promise<IPORecord[]> {

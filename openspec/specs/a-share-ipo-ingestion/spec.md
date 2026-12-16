@@ -74,10 +74,7 @@ The ofetch instance MUST be reused across all API calls to avoid repeated config
 #### Implementation
 
 ```typescript
-/**
- * 复用的 ofetch 实例
- * 避免每个 API 调用都重新创建实例
- */
+/** 复用的 ofetch 实例 避免每个 API 调用都重新创建实例 */
 const eastMoneyAPI = ofetch.create({
   baseURL: "https://datacenter-web.eastmoney.com/api",
   responseType: "json",
@@ -108,6 +105,7 @@ interface IPOQueryConfig {
 
 /**
  * 构建东方财富 API 查询参数
+ *
  * @param config - IPO 类型特定的配置
  * @returns 完整的 query 对象
  * @note startDate 由函数内部通过 getDateFilterStart() 动态获取，取上二周的第一天（周日）
