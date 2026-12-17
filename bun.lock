@@ -12,7 +12,7 @@
         "ofetch": "^1.5.1",
       },
       "devDependencies": {
-        "@nuomi1/config": "^0.0.2",
+        "@nuomi1/config": "^0.0.3",
         "@types/bun": "1.4.5",
         "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4000",
         "vite-plus": "1.11.0",
@@ -40,7 +40,7 @@
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
-    "@nuomi1/config": ["@nuomi1/config@0.0.2", "", { "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-hto6zYCDpf3PYb0qfGcdBHKWZYMcduIiPsVHQC17g/4/dChFUCaWR88DYB804Co+Ee4ayVWC+vb5c0Lm3Wmv3w=="],
+    "@nuomi1/config": ["@nuomi1/config@0.0.3", "", { "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-tRfC4Yn92hBq5WZsRoNofFebZfuTAncbK18ExFOx7Kb8tn64n3QXcsBURhnsZ585T0l/uFtzjsICFuXM6BRtpA=="],
 
     "@oxc-project/runtime": ["@oxc-project/runtime@0.162.0", "", {}, "sha512-o6+hnD1eCYuFzUm3I6gOKMgeodCgG3AbUm0I4DeK9XPZIlmKygDnw9M/1FBBKFoNmPrphUSxfcsSV6vg6XqcVw=="],
 

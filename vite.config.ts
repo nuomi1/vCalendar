@@ -1,11 +1,14 @@
-import { lint, fmt } from "@nuomi1/config";
+import { fmt, lint } from "@nuomi1/config";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  fmt,
+  fmt: {
+    ...fmt,
+    ignorePatterns: [...fmt.ignorePatterns, "zh_CN.*.json", "zh_CN.*.ics"],
+  },
   lint: {
     ...lint,
-    ignorePatterns: ["src"],
+    ignorePatterns: [...lint.ignorePatterns, "src"],
   },
   staged: {
     "*": "vp check --fix",
