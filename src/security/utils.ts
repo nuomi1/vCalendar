@@ -1,4 +1,4 @@
-import _stringify from "canonical-json";
+import { stringify } from "@nuomi1/utils/json";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { ICalCalendar } from "ical-generator";
@@ -171,11 +171,6 @@ export function formatSummary(record: IPORecord): string {
  */
 export function roundPrice(price: number): number {
   return math.round(price, FRACTION_DIGITS);
-}
-
-/** 将值序列化为 canonical JSON，2 空格缩进，末尾加换行。 序列化结果为假值时返回空字符串加换行。 */
-export function stringify(value: unknown): string {
-  return (_stringify(value, undefined, 2) || "") + "\n";
 }
 
 /**

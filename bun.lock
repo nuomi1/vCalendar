@@ -5,6 +5,7 @@
     "": {
       "name": "vcalendar",
       "dependencies": {
+        "@nuomi1/utils": "^0.0.2",
         "canonical-json": "^0.4.0",
         "dayjs": "^1.11.23",
         "ical-generator": "^11.1.5",
@@ -41,6 +42,8 @@
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
     "@nuomi1/config": ["@nuomi1/config@0.0.5", "", { "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-eKVSvYbyFd0xxrtgOqzDHoCHOl5R9tnWjWawUGoiulM8c7KEVyaJeciSYSVbe9HdH5SyusUqw6lQY9MGocLb0A=="],
+
+    "@nuomi1/utils": ["@nuomi1/utils@0.0.2", "", { "peerDependencies": { "@notionhq/client": "*", "canonical-json": "*", "typescript": "^7.1.2", "zod": "*" }, "optionalPeers": ["@notionhq/client", "canonical-json", "zod"] }, "sha512-BQxei94GPtZ/n1jytVFrnqh4XELpsfQgQF+Y4qRYfArnsUIOZ5Imye9ZGpvRaAI01720pa024mVuTN142gfcrw=="],
 
     "@oxc-project/runtime": ["@oxc-project/runtime@0.163.0", "", {}, "sha512-g96nmZOYk0xnAgk7qApw880sAFKUqWn5ImOK7yBg/26LLBse9Eh1n3O9c/QZMzcRHCYJsyTDYrouFyejzBnmmA=="],
 
