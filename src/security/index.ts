@@ -1,3 +1,7 @@
+import { defineCommand } from "@nuomi1/utils/citty";
+import { runMain } from "citty";
+import { z } from "zod";
+
 import type { IPORecord, InputData } from "./types";
 import { createICS, createJSON, fetchBondIPO, fetchREITsIPO, fetchStockIPO, getUID } from "./utils";
 
@@ -98,20 +102,27 @@ export async function generateCalendar(data: InputData): Promise<void> {
   console.log("Export complete: 6 files generated");
 }
 
-async function main() {
-  const stocks = await fetchStockIPO();
-  const bonds = await fetchBondIPO();
-  const reits = await fetchREITsIPO();
+const main = defineCommand({
+  args: z.object({}),
+  meta: {
+    name: "vcalendar",
+    description: "A-Share IPO Calendar Generator",
+  },
+  async run() {
+    const stocks = await fetchStockIPO();
+    const bonds = await fetchBondIPO();
+    const reits = await fetchREITsIPO();
 
-  const data: InputData = {
-    stocks,
-    bonds,
-    reits,
-  };
+    const data: InputData = {
+      stocks,
+      bonds,
+      reits,
+    };
 
-  await generateCalendar(data);
-}
+    await generateCalendar(data);
+  },
+});
 
 if (import.meta.main) {
-  await main();
+  await runMain(main);
 }
