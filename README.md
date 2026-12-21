@@ -24,40 +24,6 @@ bun run src/security/index.ts
 > 输出文件（`zh_CN.*.ics` / `zh_CN.*.json`）始终写入当前工作目录，
 > 因此请在仓库根目录执行上述命令。
 
-## API
-
-```typescript
-import { generateCalendar } from "./src/security/index";
-
-// Generate calendar from API (auto-fetches from EastMoney)
-await generateCalendar();
-```
-
-## Programmatic Usage
-
-```typescript
-import { generateCalendar } from "./src/security/index";
-import type { InputData } from "./src/security/types";
-
-// Generate calendar from pre-fetched data
-const data: InputData = {
-  stocks: [
-    {
-      name: "测试",
-      code: "001312",
-      issuanceDate: new Date("2026-04-15"),
-      issuancePrice: 10.5,
-      publicationDate: null,
-      listingDate: null,
-    },
-  ],
-  bonds: [],
-  reits: [],
-};
-
-await generateCalendar(data);
-```
-
 ## Tests
 
 ```bash

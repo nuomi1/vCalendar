@@ -84,7 +84,7 @@ function processRecords(records: IPORecord[]): IPORecord[] {
  *
  * @param data - 包含 stocks、bonds、reits 数组的输入数据
  */
-export async function generateCalendar(data: InputData): Promise<void> {
+async function generateCalendar(data: InputData): Promise<void> {
   const stocks = processRecords(data.stocks);
   const bonds = processRecords(data.bonds);
   const reits = processRecords(data.reits);
@@ -123,6 +123,4 @@ const main = defineCommand({
   },
 });
 
-if (import.meta.main) {
-  await runMain(main);
-}
+await runMain(main);
