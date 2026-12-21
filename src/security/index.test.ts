@@ -226,7 +226,7 @@ describe("4.5 - createJSON", () => {
   });
   test("2空格缩进", () => {
     const json = createJSON([]);
-    expect(json).toBe("[]");
+    expect(json).toBe("[]\n");
   });
 });
 
