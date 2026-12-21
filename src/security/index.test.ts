@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, test } from "vite-plus/test";
 
 import type { IPORecord } from "./types";
 import {
@@ -272,7 +272,7 @@ describe("校验 - 发行日缺失", () => {
     const record = { code: "001", name: "测试" } as unknown as IPORecord;
     expect(() => {
       if (!record.issuanceDate) throw new Error(`发行日缺失：${record.code}`);
-    }).toThrow();
+    }).toThrow("发行日缺失：001");
   });
 });
 
