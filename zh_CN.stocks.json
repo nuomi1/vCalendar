@@ -1,9 +1,19 @@
 [
   {
+    "code": "603295",
+    "instrumentType": "上",
+    "issuanceDate": "2026-12-30",
+    "issuancePrice": null,
+    "listingDate": null,
+    "market": "SH",
+    "name": "保伦股份",
+    "publicationDate": "2027-01-04"
+  },
+  {
     "code": "920316",
     "instrumentType": "北",
     "issuanceDate": "2026-12-23",
-    "issuancePrice": null,
+    "issuancePrice": 74.35,
     "listingDate": null,
     "market": "BJ",
     "name": "鑫巨宏",
@@ -34,7 +44,7 @@
     "instrumentType": "创",
     "issuanceDate": "2026-12-10",
     "issuancePrice": 28.08,
-    "listingDate": null,
+    "listingDate": "2026-12-23",
     "market": "SZ",
     "name": "优邦科技",
     "publicationDate": "2026-12-14"
