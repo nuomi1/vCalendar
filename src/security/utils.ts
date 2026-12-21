@@ -7,8 +7,8 @@ import { ofetch } from "ofetch";
 
 import type {
   BondIPOData,
-  InstrumentType,
   IPORecord,
+  InstrumentType,
   Market,
   REITsIPOData,
   StockIPOData,
@@ -46,48 +46,48 @@ interface CodePrefixRule {
  */
 const CODE_PREFIX_RULES: CodePrefixRule[] = [
   // 上交所 - 主板 (600, 601, 603, 605)
-  { prefix: "600", market: "SH", instrumentType: "上" },
-  { prefix: "601", market: "SH", instrumentType: "上" },
-  { prefix: "603", market: "SH", instrumentType: "上" },
-  { prefix: "605", market: "SH", instrumentType: "上" },
+  { instrumentType: "上", market: "SH", prefix: "600" },
+  { instrumentType: "上", market: "SH", prefix: "601" },
+  { instrumentType: "上", market: "SH", prefix: "603" },
+  { instrumentType: "上", market: "SH", prefix: "605" },
   // 上交所 - 科创板 (688, 689)
-  { prefix: "688", market: "SH", instrumentType: "科" },
-  { prefix: "689", market: "SH", instrumentType: "科" },
+  { instrumentType: "科", market: "SH", prefix: "688" },
+  { instrumentType: "科", market: "SH", prefix: "689" },
   // 上交所 - 可转债 (110, 111, 113, 118)
-  { prefix: "110", market: "SH", instrumentType: "债" },
-  { prefix: "111", market: "SH", instrumentType: "债" },
-  { prefix: "113", market: "SH", instrumentType: "债" },
-  { prefix: "118", market: "SH", instrumentType: "债" },
+  { instrumentType: "债", market: "SH", prefix: "110" },
+  { instrumentType: "债", market: "SH", prefix: "111" },
+  { instrumentType: "债", market: "SH", prefix: "113" },
+  { instrumentType: "债", market: "SH", prefix: "118" },
   // 上交所 - REITs (508)
-  { prefix: "508", market: "SH", instrumentType: "REITs" },
+  { instrumentType: "REITs", market: "SH", prefix: "508" },
   // 深交所 - 主板 (000, 001, 002, 003, 004)
-  { prefix: "000", market: "SZ", instrumentType: "深" },
-  { prefix: "001", market: "SZ", instrumentType: "深" },
-  { prefix: "002", market: "SZ", instrumentType: "深" },
-  { prefix: "003", market: "SZ", instrumentType: "深" },
-  { prefix: "004", market: "SZ", instrumentType: "深" },
+  { instrumentType: "深", market: "SZ", prefix: "000" },
+  { instrumentType: "深", market: "SZ", prefix: "001" },
+  { instrumentType: "深", market: "SZ", prefix: "002" },
+  { instrumentType: "深", market: "SZ", prefix: "003" },
+  { instrumentType: "深", market: "SZ", prefix: "004" },
   // 深交所 - 创业板 (300-309)
-  { prefix: "300", market: "SZ", instrumentType: "创" },
-  { prefix: "301", market: "SZ", instrumentType: "创" },
-  { prefix: "302", market: "SZ", instrumentType: "创" },
-  { prefix: "303", market: "SZ", instrumentType: "创" },
-  { prefix: "304", market: "SZ", instrumentType: "创" },
-  { prefix: "305", market: "SZ", instrumentType: "创" },
-  { prefix: "306", market: "SZ", instrumentType: "创" },
-  { prefix: "307", market: "SZ", instrumentType: "创" },
-  { prefix: "308", market: "SZ", instrumentType: "创" },
-  { prefix: "309", market: "SZ", instrumentType: "创" },
+  { instrumentType: "创", market: "SZ", prefix: "300" },
+  { instrumentType: "创", market: "SZ", prefix: "301" },
+  { instrumentType: "创", market: "SZ", prefix: "302" },
+  { instrumentType: "创", market: "SZ", prefix: "303" },
+  { instrumentType: "创", market: "SZ", prefix: "304" },
+  { instrumentType: "创", market: "SZ", prefix: "305" },
+  { instrumentType: "创", market: "SZ", prefix: "306" },
+  { instrumentType: "创", market: "SZ", prefix: "307" },
+  { instrumentType: "创", market: "SZ", prefix: "308" },
+  { instrumentType: "创", market: "SZ", prefix: "309" },
   // 深交所 - 可转债 (123, 127, 128)
-  { prefix: "123", market: "SZ", instrumentType: "债" },
-  { prefix: "127", market: "SZ", instrumentType: "债" },
-  { prefix: "128", market: "SZ", instrumentType: "债" },
+  { instrumentType: "债", market: "SZ", prefix: "123" },
+  { instrumentType: "债", market: "SZ", prefix: "127" },
+  { instrumentType: "债", market: "SZ", prefix: "128" },
   // 深交所 - REITs (180, 181)
-  { prefix: "180", market: "SZ", instrumentType: "REITs" },
-  { prefix: "181", market: "SZ", instrumentType: "REITs" },
+  { instrumentType: "REITs", market: "SZ", prefix: "180" },
+  { instrumentType: "REITs", market: "SZ", prefix: "181" },
   // 北交所 - 股票 (92)
-  { prefix: "92", market: "BJ", instrumentType: "北" },
+  { instrumentType: "北", market: "BJ", prefix: "92" },
   // 北交所 - 可转债 (810)
-  { prefix: "810", market: "BJ", instrumentType: "债" },
+  { instrumentType: "债", market: "BJ", prefix: "810" },
 ];
 
 /**
@@ -198,14 +198,14 @@ export function formatDescription(record: IPORecord): string {
 export function createJSON(records: IPORecord[]): string {
   const mapped = records.map((r) => {
     const obj: Record<string, unknown> = {
-      name: r.name,
       code: r.code,
-      market: inferMarket(r.code),
       instrumentType: inferInstrumentType(r.code),
       issuanceDate: formatDate(r.issuanceDate),
       issuancePrice: r.issuancePrice != null ? roundPrice(r.issuancePrice) : null,
-      publicationDate: r.publicationDate ? formatDate(r.publicationDate) : null,
       listingDate: r.listingDate ? formatDate(r.listingDate) : null,
+      market: inferMarket(r.code),
+      name: r.name,
+      publicationDate: r.publicationDate ? formatDate(r.publicationDate) : null,
     };
     return obj;
   });
@@ -232,13 +232,13 @@ export function createICS(records: IPORecord[], category: string): string {
     const description = formatDescription(record);
 
     calendar.createEvent({
-      id: id,
-      start: start,
-      end: end,
-      stamp: stamp,
-      floating: true,
-      summary: summary,
       description: description,
+      end: end,
+      floating: true,
+      id: id,
+      stamp: stamp,
+      start: start,
+      summary: summary,
     });
   }
 
@@ -274,33 +274,33 @@ interface IPOQueryConfig {
 
 /** 股票 IPO API 配置 */
 const STOCK_IPO_CONFIG: IPOQueryConfig = {
-  reportName: "RPTA_APP_IPOAPPLY",
   columns: "APPLY_DATE,BALLOT_NUM_DATE,ISSUE_PRICE,LISTING_DATE,SECURITY_CODE,SECURITY_NAME",
   filterField: "APPLY_DATE",
+  reportName: "RPTA_APP_IPOAPPLY",
   sortColumns: "APPLY_DATE,SECURITY_CODE",
   sortTypes: "-1,-1",
 };
 
 /** 可转债 IPO API 配置 */
 const BOND_IPO_CONFIG: IPOQueryConfig = {
-  reportName: "RPT_BOND_CB_LIST",
   columns:
     "BOND_START_DATE,LISTING_DATE,ISSUE_PRICE,PUBLIC_START_DATE,SECURITY_CODE,SECURITY_NAME_ABBR",
   filterField: "PUBLIC_START_DATE",
+  reportName: "RPT_BOND_CB_LIST",
   sortColumns: "PUBLIC_START_DATE,SECURITY_CODE",
   sortTypes: "-1,-1",
 };
 
 /** REITs IPO API 配置 */
 const REITS_IPO_CONFIG: IPOQueryConfig = {
-  reportName: "RPT_CUSTOM_REITS_APPLY_LIST_MARKET",
   columns:
     "LISTING_DATE,RESULT_NOTICE_DATE,SALE_PRICE,SECURITY_CODE,SECURITY_NAME_ABBR,SUBSCRIBE_START_DATE",
   filterField: "SUBSCRIBE_START_DATE",
-  sortColumns: "SUBSCRIBE_START_DATE,SECURITY_CODE",
-  sortTypes: "-1,-1",
   quoteColumns:
     "NEW_DISCOUNT_RATIO~09~SECURITY_CODE,NEW_CHANGE_RATE~09~SECURITY_CODE,NEW_DIVIDEND_RATE_TTM~09~SECURITY_CODE",
+  reportName: "RPT_CUSTOM_REITS_APPLY_LIST_MARKET",
+  sortColumns: "SUBSCRIBE_START_DATE,SECURITY_CODE",
+  sortTypes: "-1,-1",
 };
 
 /** 复用的 ofetch 实例 */
@@ -346,12 +346,12 @@ function buildIPOQuery(config: IPOQueryConfig): Record<string, unknown> {
  */
 function convertStockIPO(data: StockIPOData): IPORecord {
   return {
-    name: data.SECURITY_NAME,
     code: data.SECURITY_CODE,
     issuanceDate: parseDate(data.APPLY_DATE),
     issuancePrice: data.ISSUE_PRICE,
-    publicationDate: parseDate(data.BALLOT_NUM_DATE),
     listingDate: data.LISTING_DATE ? parseDate(data.LISTING_DATE) : null,
+    name: data.SECURITY_NAME,
+    publicationDate: parseDate(data.BALLOT_NUM_DATE),
   };
 }
 
@@ -363,12 +363,12 @@ function convertStockIPO(data: StockIPOData): IPORecord {
  */
 function convertBondIPO(data: BondIPOData): IPORecord {
   return {
-    name: data.SECURITY_NAME_ABBR,
     code: data.SECURITY_CODE,
     issuanceDate: parseDate(data.PUBLIC_START_DATE),
     issuancePrice: data.ISSUE_PRICE,
-    publicationDate: parseDate(data.BOND_START_DATE),
     listingDate: data.LISTING_DATE ? parseDate(data.LISTING_DATE) : null,
+    name: data.SECURITY_NAME_ABBR,
+    publicationDate: parseDate(data.BOND_START_DATE),
   };
 }
 
@@ -380,12 +380,12 @@ function convertBondIPO(data: BondIPOData): IPORecord {
  */
 function convertREITsIPO(data: REITsIPOData): IPORecord {
   return {
-    name: data.SECURITY_NAME_ABBR,
     code: data.SECURITY_CODE,
     issuanceDate: parseDate(data.SUBSCRIBE_START_DATE),
     issuancePrice: data.SALE_PRICE,
-    publicationDate: data.RESULT_NOTICE_DATE ? parseDate(data.RESULT_NOTICE_DATE) : null,
     listingDate: data.LISTING_DATE ? parseDate(data.LISTING_DATE) : null,
+    name: data.SECURITY_NAME_ABBR,
+    publicationDate: data.RESULT_NOTICE_DATE ? parseDate(data.RESULT_NOTICE_DATE) : null,
   };
 }
 

@@ -105,8 +105,8 @@ async function generateCalendar(data: InputData): Promise<void> {
 const main = defineCommand({
   args: z.object({}),
   meta: {
-    name: "vcalendar",
     description: "A-Share IPO Calendar Generator",
+    name: "vcalendar",
   },
   async run() {
     const stocks = await fetchStockIPO();
@@ -114,9 +114,9 @@ const main = defineCommand({
     const reits = await fetchREITsIPO();
 
     const data: InputData = {
-      stocks,
       bonds,
       reits,
+      stocks,
     };
 
     await generateCalendar(data);

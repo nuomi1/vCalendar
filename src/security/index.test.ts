@@ -131,45 +131,45 @@ describe("inferInstrumentType", () => {
 describe("4.3 - formatSummary", () => {
   test("股票格式", () => {
     const record: IPORecord = {
-      name: "测试股份",
       code: "001312",
       issuanceDate: new Date("2026-04-15"),
       issuancePrice: null,
-      publicationDate: null,
       listingDate: null,
+      name: "测试股份",
+      publicationDate: null,
     };
     expect(formatSummary(record)).toBe("【深】测试股份 001312.SZ");
   });
   test("科创板", () => {
     const record: IPORecord = {
-      name: "科创股份",
       code: "688001",
       issuanceDate: new Date("2026-04-15"),
       issuancePrice: null,
-      publicationDate: null,
       listingDate: null,
+      name: "科创股份",
+      publicationDate: null,
     };
     expect(formatSummary(record)).toBe("【科】科创股份 688001.SH");
   });
   test("可转债", () => {
     const record: IPORecord = {
-      name: "转债A",
       code: "123456",
       issuanceDate: new Date("2026-04-15"),
       issuancePrice: null,
-      publicationDate: null,
       listingDate: null,
+      name: "转债A",
+      publicationDate: null,
     };
     expect(formatSummary(record)).toBe("【债】转债A 123456.SZ");
   });
   test("REITs", () => {
     const record: IPORecord = {
-      name: "REITs基金",
       code: "508001",
       issuanceDate: new Date("2026-04-15"),
       issuancePrice: null,
-      publicationDate: null,
       listingDate: null,
+      name: "REITs基金",
+      publicationDate: null,
     };
     expect(formatSummary(record)).toBe("【REITs】REITs基金 508001.SH");
   });
@@ -178,12 +178,12 @@ describe("4.3 - formatSummary", () => {
 describe("4.4 - formatDescription", () => {
   test("全字段", () => {
     const record: IPORecord = {
-      name: "测试",
       code: "001",
       issuanceDate: new Date("2026-04-15"),
       issuancePrice: 10.5,
-      publicationDate: new Date("2026-04-10"),
       listingDate: new Date("2026-04-20"),
+      name: "测试",
+      publicationDate: new Date("2026-04-10"),
     };
     const desc = formatDescription(record);
     expect(desc).toContain("发行价：10.50 元");
@@ -192,12 +192,12 @@ describe("4.4 - formatDescription", () => {
   });
   test("缺失字段 -> --", () => {
     const record: IPORecord = {
-      name: "测试",
       code: "001",
       issuanceDate: new Date("2026-04-15"),
       issuancePrice: null,
-      publicationDate: null,
       listingDate: null,
+      name: "测试",
+      publicationDate: null,
     };
     const desc = formatDescription(record);
     expect(desc).toContain("发行价：--");
@@ -210,12 +210,12 @@ describe("4.5 - createJSON", () => {
   test("字母排序", () => {
     const records: IPORecord[] = [
       {
-        name: "测试",
         code: "001",
         issuanceDate: new Date("2026-04-15"),
         issuancePrice: 10,
-        publicationDate: null,
         listingDate: null,
+        name: "测试",
+        publicationDate: null,
       },
     ];
     const json = createJSON(records);
@@ -244,23 +244,23 @@ describe("formatDate", () => {
 describe("6.2 - getUID", () => {
   test("UID格式", () => {
     const record: IPORecord = {
-      name: "测试",
       code: "001312",
       issuanceDate: new Date("2026-04-15"),
       issuancePrice: null,
-      publicationDate: null,
       listingDate: null,
+      name: "测试",
+      publicationDate: null,
     };
     expect(getUID(record)).toBe("001312.SZ");
   });
   test("SH市场", () => {
     const record: IPORecord = {
-      name: "测试",
       code: "688001",
       issuanceDate: new Date("2026-04-15"),
       issuancePrice: null,
-      publicationDate: null,
       listingDate: null,
+      name: "测试",
+      publicationDate: null,
     };
     expect(getUID(record)).toBe("688001.SH");
   });
@@ -268,7 +268,8 @@ describe("6.2 - getUID", () => {
 
 describe("校验 - 发行日缺失", () => {
   test("缺少issuanceDate应抛异常", () => {
-    const record = { name: "测试", code: "001" } as unknown as IPORecord;
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    const record = { code: "001", name: "测试" } as unknown as IPORecord;
     expect(() => {
       if (!record.issuanceDate) throw new Error(`发行日缺失：${record.code}`);
     }).toThrow();
@@ -305,12 +306,12 @@ describe("ical-generator - ical-generator 输出格式验证", () => {
   });
   test("VEVENT 包含所有必需字段", () => {
     const record: IPORecord = {
-      name: "测试",
       code: "001312",
       issuanceDate: new Date("2026-04-15"),
       issuancePrice: 10.5,
-      publicationDate: new Date("2026-04-10"),
       listingDate: new Date("2026-04-20"),
+      name: "测试",
+      publicationDate: new Date("2026-04-10"),
     };
     const ics = createICS([record], "股票");
     expect(ics).toContain("BEGIN:VEVENT");
@@ -323,12 +324,12 @@ describe("ical-generator - ical-generator 输出格式验证", () => {
   });
   test("时间格式为 09:30-10:00", () => {
     const record: IPORecord = {
-      name: "测试",
       code: "001312",
       issuanceDate: new Date("2026-04-15"),
       issuancePrice: null,
-      publicationDate: null,
       listingDate: null,
+      name: "测试",
+      publicationDate: null,
     };
     const ics = createICS([record], "股票");
     expect(ics).toContain("DTSTART:20260415T093000");

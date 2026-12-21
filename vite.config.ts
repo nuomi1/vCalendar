@@ -8,7 +8,7 @@ export default defineConfig({
   },
   lint: {
     ...lint,
-    ignorePatterns: [...lint.ignorePatterns, "src"],
+    ignorePatterns: [...lint.ignorePatterns],
   },
   staged: {
     "*": "vp check --fix",
