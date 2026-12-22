@@ -5,7 +5,7 @@
     "": {
       "name": "vcalendar",
       "dependencies": {
-        "@nuomi1/utils": "^0.0.4",
+        "@nuomi1/utils": "^0.0.5",
         "canonical-json": "^0.4.0",
         "citty": "^0.2.2",
         "dayjs": "^1.11.23",
@@ -46,7 +46,7 @@
 
     "@nuomi1/config": ["@nuomi1/config@0.0.5", "", { "peerDependencies": { "typescript": "^7.0.2" } }, "sha512-eKVSvYbyFd0xxrtgOqzDHoCHOl5R9tnWjWawUGoiulM8c7KEVyaJeciSYSVbe9HdH5SyusUqw6lQY9MGocLb0A=="],
 
-    "@nuomi1/utils": ["@nuomi1/utils@0.0.4", "", { "peerDependencies": { "@notionhq/client": "*", "canonical-json": "*", "citty": "*", "p-map": "*", "typescript": "^7.1.2", "zod": "*" }, "optionalPeers": ["@notionhq/client", "canonical-json", "citty", "p-map", "zod"] }, "sha512-iPn5jgkNNEqH0VK2PuXuvGYmqEnh7w4O17mcLb89m6BHIAblmlT+jI4x0JlZ7XNuKKwuK1lzlHhbUwL9MiNb4g=="],
+    "@nuomi1/utils": ["@nuomi1/utils@0.0.5", "", { "peerDependencies": { "@notionhq/client": "*", "canonical-json": "*", "citty": "*", "p-map": "*", "typescript": "^7.1.2", "zod": "*" }, "optionalPeers": ["@notionhq/client", "canonical-json", "citty", "p-map", "zod"] }, "sha512-YuDaT3nS9NRbtXZpulQ0GCzt65+TwdqtI92NI41ZKvWriZh1SlzK3dT5LCLzkgPbSwqqv/f7oPbNzLpzxaiDHw=="],
 
     "@oxc-project/runtime": ["@oxc-project/runtime@0.163.0", "", {}, "sha512-g96nmZOYk0xnAgk7qApw880sAFKUqWn5ImOK7yBg/26LLBse9Eh1n3O9c/QZMzcRHCYJsyTDYrouFyejzBnmmA=="],
 
