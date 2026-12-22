@@ -1,4 +1,4 @@
-import { stringify } from "@nuomi1/utils/json";
+import { stringify } from "@nuomi1/utils/json/canonical-json";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { ICalCalendar } from "ical-generator";
