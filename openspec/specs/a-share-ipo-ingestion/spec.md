@@ -21,7 +21,7 @@ Each instrument record contains these fields:
 | `publicationDate` | Date \| null   | No       | 公布日      |
 | `listingDate`     | Date \| null   | No       | 上市日      |
 
-**Note:** `market` and `instrumentType` are **not** stored in the model. They are derived at export time by calling `inferMarket(code)` and `inferInstrumentType(code)` from the `inference-rules` module.
+**Note:** `market` and `instrumentType` are **not** stored in the model. They are derived at export time by calling `inferMarket(code)` and `inferInstrumentType(code)` from `@nuomi1/utils/finance/security-code`.
 
 ## Requirements
 
@@ -55,17 +55,17 @@ The system MUST require issuance date on every input record.
 
 ### Requirement: Reference inference rules for market/instrument type
 
-Market and instrument type derivation MUST be governed by the `inference-rules` specification.
+Market and instrument type derivation MUST be governed by `@nuomi1/utils/finance/security-code`.
 
 #### Scenario: Market inference
 
 - **WHEN** market is needed during export
-- **THEN** call `inferMarket(code)` from `inference-rules`
+- **THEN** call `inferMarket(code)` from `@nuomi1/utils/finance/security-code`
 
 #### Scenario: Instrument type inference
 
 - **WHEN** instrument type is needed during export
-- **THEN** call `inferInstrumentType(code)` from `inference-rules`
+- **THEN** call `inferInstrumentType(code)` from `@nuomi1/utils/finance/security-code`
 
 ### Requirement: Reuse ofetch instance
 
