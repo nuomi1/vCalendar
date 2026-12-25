@@ -2,199 +2,199 @@
 
 ## Purpose
 
-Define the rules for generating ICS (iCalendar) files from IPO instrument records. ICS files use ical-generator library with 09:30-10:00 non-all-day events on the issuance date, stable UIDs derived from security code and market, and instrument-type-prefixed SUMMARY fields.
+定义根据 IPO 标的记录生成 ICS（iCalendar）文件的规则。ICS 文件使用 ical-generator 库，在发行日创建 09:30-10:00 的非全天事件，使用由证券代码和市场派生的稳定 UID，以及带标的类型前缀的 SUMMARY 字段。
 
 ## Requirements
 
-### Requirement: Generate one event per record
+### Requirement: 每条记录生成一个事件
 
-The system MUST generate exactly one calendar event per input record, using issuance date as the event date.
+系统 MUST 为每条输入记录生成恰好一个日历事件，并以发行日作为事件日期。
 
-#### Scenario: Valid issuance record
+#### Scenario: 有效的发行记录
 
-- **WHEN** a record includes issuance date
-- **THEN** the system creates one calendar event for that record
+- **WHEN** 记录包含发行日
+- **THEN** 系统为该记录创建一个日历事件
 
-#### Scenario: Missing issuance date
+#### Scenario: 缺少发行日
 
-- **WHEN** a record does not include issuance date
-- **THEN** the system throws an exception instead of generating an event
+- **WHEN** 记录不包含发行日
+- **THEN** 系统抛出异常，而不生成事件
 
-### Requirement: Export subscription calendar events as ICS
+### Requirement: 将申购日历事件导出为 ICS
 
-The system MUST export subscription calendar events to standards-compliant ICS payloads containing stable UID, DTSTART, DTEND, SUMMARY, and DESCRIPTION fields for each event.
+系统 MUST 将申购日历事件导出为符合标准的 ICS 负载，每个事件包含稳定的 UID、DTSTART、DTEND、SUMMARY 和 DESCRIPTION 字段。
 
-#### Scenario: ICS export request with available events
+#### Scenario: 存在可用事件的 ICS 导出请求
 
-- **WHEN** a client requests export for an instrument stream containing issuance records
-- **THEN** the system returns an ICS document containing one VEVENT per input record
+- **WHEN** 客户端请求导出包含发行记录的标的流
+- **THEN** 系统返回的 ICS 文档中每条输入记录对应一个 VEVENT
 
-#### Scenario: ICS export request with no events
+#### Scenario: 无事件的 ICS 导出请求
 
-- **WHEN** a client requests export for an instrument stream containing no records
-- **THEN** the system returns a valid ICS document with no VEVENT entries
+- **WHEN** 客户端请求导出不包含任何记录的标的流
+- **THEN** 系统返回不含 VEVENT 条目的有效 ICS 文档
 
-### Requirement: Preserve event identity across exports
+### Requirement: 跨导出保持事件标识稳定
 
-The system MUST generate event UID as `securityCode.market` and keep it stable across exports.
+系统 MUST 将事件 UID 生成为 `securityCode.market`，并在多次导出之间保持稳定。
 
-#### Scenario: Repeated export without data changes
+#### Scenario: 数据未变化时重复导出
 
-- **WHEN** the same record is exported multiple times
-- **THEN** the exported VEVENT keeps the same UID value
+- **WHEN** 同一记录被多次导出
+- **THEN** 导出的 VEVENT 保持相同的 UID 值
 
-#### Scenario: UID market format
+#### Scenario: UID 市场格式
 
-- **WHEN** a record has security code (market is inferred from code)
-- **THEN** UID is formatted exactly as `<securityCode>.<market>`
+- **WHEN** 记录具有证券代码（市场从代码推断）
+- **THEN** UID 严格格式化为 `<securityCode>.<market>`
 
-### Requirement: Reject duplicate UID within one export stream
+### Requirement: 拒绝同一导出流内的重复 UID
 
-The system MUST throw an exception when duplicate `securityCode.market` appears within the same instrument export stream.
+当同一标的导出流中出现重复的 `securityCode.market` 时，系统 MUST 抛出异常。
 
-#### Scenario: Duplicate UID in stocks stream
+#### Scenario: stocks 流中的重复 UID
 
-- **WHEN** two stock records produce the same UID in one export run
-- **THEN** export fails with an exception
+- **WHEN** 同一导出运行中两条股票记录产生相同的 UID
+- **THEN** 导出失败并抛出异常
 
-#### Scenario: UID uniqueness across independent streams
+#### Scenario: 独立流之间的 UID 唯一性
 
-- **WHEN** stock and bond streams each contain the same UID value
-- **THEN** each stream is validated independently and does not conflict with the other stream
+- **WHEN** 股票流和债券流各自包含相同的 UID 值
+- **THEN** 每个流独立校验，互不冲突
 
-### Requirement: Use fixed non-all-day event time
+### Requirement: 使用固定的非全天事件时间
 
-The system MUST export each VEVENT as non-all-day with fixed local time window `09:30` to `10:00` on issuance date.
+系统 MUST 将每个 VEVENT 导出为在发行日固定本地时间窗口 `09:30` 至 `10:00` 的非全天事件。
 
-#### Scenario: VEVENT timing
+#### Scenario: VEVENT 时间
 
-- **WHEN** a VEVENT is serialized
-- **THEN** DTSTART/DTEND represent issuance date at `09:30` and `10:00` in system timezone
+- **WHEN** 序列化一个 VEVENT
+- **THEN** DTSTART/DTEND 表示系统时区下发行日的 `09:30` 和 `10:00`
 
-### Requirement: Use ical-generator for ICS editing and serialization
+### Requirement: 使用 ical-generator 编辑和序列化 ICS
 
-The system MUST use `ical-generator` to create, edit, and serialize VCALENDAR/VEVENT components.
+系统 MUST 使用 `ical-generator` 创建、编辑和序列化 VCALENDAR/VEVENT 组件。
 
-#### Scenario: Calendar creation with ical-generator
+#### Scenario: 使用 ical-generator 创建日历
 
-- **WHEN** a VCALENDAR is created
-- **THEN** use `ical({ name: '...', prodId: '...' })` to instantiate the calendar
+- **WHEN** 创建 VCALENDAR
+- **THEN** 使用 `ical({ name: '...', prodId: '...' })` 实例化日历
 
-### Requirement: Set calendar name with instrument type
+### Requirement: 按标的类型设置日历名称
 
-The system MUST set calendar name as `新股申购 - 股票`, `新股申购 - 可转债`, or `新股申购 - REITs` based on the instrument type.
+系统 MUST 根据标的类型将日历名称设置为 `新股申购 - 股票`、`新股申购 - 可转债` 或 `新股申购 - REITs`。
 
-#### Scenario: Calendar name for stocks
+#### Scenario: 股票的日历名称
 
-- **WHEN** a calendar is created for stock records
-- **THEN** the calendar name is `新股申购 - 股票`
+- **WHEN** 为股票记录创建日历
+- **THEN** 日历名称为 `新股申购 - 股票`
 
-#### Scenario: Calendar name for bonds
+#### Scenario: 债券的日历名称
 
-- **WHEN** a calendar is created for bond records
-- **THEN** the calendar name is `新股申购 - 可转债`
+- **WHEN** 为债券记录创建日历
+- **THEN** 日历名称为 `新股申购 - 可转债`
 
-#### Scenario: Calendar name for REITs
+#### Scenario: REITs 的日历名称
 
-- **WHEN** a calendar is created for REITs records
-- **THEN** the calendar name is `新股申购 - REITs`
+- **WHEN** 为 REITs 记录创建日历
+- **THEN** 日历名称为 `新股申购 - REITs`
 
-#### Scenario: Event creation using createEvent() API
+#### Scenario: 使用 createEvent() API 创建事件
 
-- **WHEN** creating a VEVENT component
-- **THEN** use `calendar.createEvent({ ... })` with object properties (uid, summary, description, start, end)
+- **WHEN** 创建 VEVENT 组件
+- **THEN** 使用 `calendar.createEvent({ ... })` 并传入对象属性（uid、summary、description、start、end）
 
-#### Scenario: Time handling uses JavaScript Date objects
+#### Scenario: 时间处理使用 JavaScript Date 对象
 
-- **WHEN** creating event with start/end times
-- **THEN** use JavaScript `Date` objects directly (e.g., `new Date('2026-04-15T09:30:00')`)
+- **WHEN** 使用开始/结束时间创建事件
+- **THEN** 直接使用 JavaScript `Date` 对象（例如 `new Date('2026-04-15T09:30:00')`）
 
-### Requirement: Export ICS files by instrument
+### Requirement: 按标的导出 ICS 文件
 
-The system MUST export ICS files using names `zh_CN.stocks.ics`, `zh_CN.bonds.ics`, and `zh_CN.reits.ics`.
+系统 MUST 使用名称 `zh_CN.stocks.ics`、`zh_CN.bonds.ics` 和 `zh_CN.reits.ics` 导出 ICS 文件。
 
-#### Scenario: Full ICS export execution
+#### Scenario: 完整 ICS 导出执行
 
-- **WHEN** the export job runs with events available for all three instrument types
-- **THEN** the system produces three ICS files: `zh_CN.stocks.ics`, `zh_CN.bonds.ics`, `zh_CN.reits.ics`
+- **WHEN** 导出任务运行时三种标的类型均有可用事件
+- **THEN** 系统生成三个 ICS 文件：`zh_CN.stocks.ics`、`zh_CN.bonds.ics`、`zh_CN.reits.ics`
 
-#### Scenario: No data for one instrument
+#### Scenario: 某种标的无数据
 
-- **WHEN** one instrument type has no events in the export window
-- **THEN** the system still emits the corresponding `zh_CN.<instrument>.ics` file with valid empty content
+- **WHEN** 某种标的类型在导出窗口内没有事件
+- **THEN** 系统仍输出对应的 `zh_CN.<instrument>.ics` 文件，内容为有效的空文档
 
-### Requirement: Keep instrument exports separated
+### Requirement: 保持各标的导出相互独立
 
-The system MUST process and export `stocks`, `bonds`, and `reits` as three independent datasets.
+系统 MUST 将 `stocks`、`bonds` 和 `reits` 作为三个独立数据集进行处理和导出。
 
-#### Scenario: Independent export generation
+#### Scenario: 独立生成导出
 
-- **WHEN** export job runs with all three arrays provided
-- **THEN** the system generates each ICS file from only its corresponding array
+- **WHEN** 导出任务运行时提供了全部三个数组
+- **THEN** 系统仅根据各自对应的数组生成每个 ICS 文件
 
-### Requirement: Fill missing description fields with placeholder
+### Requirement: 用占位符填充缺失的描述字段
 
-The system MUST render missing description fields as `--` in ICS event descriptions.
+系统 MUST 在 ICS 事件描述中将缺失的描述字段渲染为 `--`。
 
-#### Scenario: Missing listing date
+#### Scenario: 缺少上市日
 
-- **WHEN** listing date is absent in input record
-- **THEN** description includes listing date field with value `--`
+- **WHEN** 输入记录中没有上市日
+- **THEN** 描述包含上市日字段，其值为 `--`
 
-#### Scenario: Missing issuance price
+#### Scenario: 缺少发行价
 
-- **WHEN** issuance price is absent in input record
-- **THEN** description includes issuance price field with value `--`
+- **WHEN** 输入记录中没有发行价
+- **THEN** 描述包含发行价字段，其值为 `--`
 
-#### Scenario: Issuance price formatting
+#### Scenario: 发行价格式化
 
-- **WHEN** issuance price exists in input record
-- **THEN** description shows price with exactly 2 decimal places (e.g., `22.50 元`)
+- **WHEN** 输入记录中存在发行价
+- **THEN** 描述显示恰好 2 位小数的价格（例如 `22.50 元`）
 
-### Requirement: Format SUMMARY with instrument type prefix
+### Requirement: 格式化带标的类型前缀的 SUMMARY
 
-The system MUST format SUMMARY as `【类型简称】名称 代码.市场`, where market and instrument type are derived from `@nuomi1/utils/finance/security-code`.
+系统 MUST 将 SUMMARY 格式化为 `【类型简称】名称 代码.市场`，其中市场和标的类型由 `@nuomi1/utils/finance/security-code` 派生。
 
-#### Scenario: Stock summary format
+#### Scenario: 股票摘要格式
 
-- **WHEN** a stock event is generated
-- **THEN** SUMMARY starts with `【上/科/深/创/北】` followed by name, code, and market
-  - (market from `inferMarket(code)`, instrument type from `inferInstrumentType(code)`)
+- **WHEN** 生成股票事件
+- **THEN** SUMMARY 以 `【上/科/深/创/北】` 开头，后跟名称、代码和市场
+  - （市场来自 `inferMarket(code)`，标的类型来自 `inferInstrumentType(code)`）
 
-#### Scenario: Bond summary format
+#### Scenario: 债券摘要格式
 
-- **WHEN** a bond event is generated
-- **THEN** SUMMARY starts with `【债】` followed by name, code, and market
+- **WHEN** 生成债券事件
+- **THEN** SUMMARY 以 `【债】` 开头，后跟名称、代码和市场
 
-#### Scenario: REITs summary format
+#### Scenario: REITs 摘要格式
 
-- **WHEN** a reits event is generated
-- **THEN** SUMMARY starts with `【REITs】` followed by name, code, and market
+- **WHEN** 生成 REITs 事件
+- **THEN** SUMMARY 以 `【REITs】` 开头，后跟名称、代码和市场
 
-### Requirement: ICS output validation
+### Requirement: 校验 ICS 输出
 
-The system MUST verify ICS output matches expected format through string comparison.
+系统 MUST 通过字符串比较验证 ICS 输出符合预期格式。
 
-#### Scenario: Output string format verification
+#### Scenario: 输出字符串格式验证
 
-- **WHEN** recordToICS generates ICS content
-- **THEN** the output string contains required VCALENDAR/VEVENT structure with correct field values
+- **WHEN** recordToICS 生成 ICS 内容
+- **THEN** 输出字符串包含必需的 VCALENDAR/VEVENT 结构以及正确的字段值
 
-#### Scenario: VCALENDAR header verification
+#### Scenario: VCALENDAR 头部验证
 
-- **WHEN** ICS is generated
-- **THEN** output contains "BEGIN:VCALENDAR", "VERSION:2.0", and "PRODID:-//A-Share IPO Calendar//EN"
+- **WHEN** 生成 ICS
+- **THEN** 输出包含 "BEGIN:VCALENDAR"、"VERSION:2.0" 和 "PRODID:-//A-Share IPO Calendar//EN"
 
-#### Scenario: VEVENT field verification
+#### Scenario: VEVENT 字段验证
 
-- **WHEN** VEVENT is generated from IPORecord
-- **THEN** output contains BEGIN:VEVENT, UID, DTSTART, DTEND, SUMMARY, DESCRIPTION, END:VEVENT
+- **WHEN** 从 IPORecord 生成 VEVENT
+- **THEN** 输出包含 BEGIN:VEVENT、UID、DTSTART、DTEND、SUMMARY、DESCRIPTION、END:VEVENT
 
-### Requirement: Validate issuance date exists per record
+### Requirement: 逐记录校验发行日存在
 
-The system MUST throw an exception when a record does not include issuance date.
+当记录不包含发行日时，系统 MUST 抛出异常。
 
-#### Scenario: Missing issuance date
+#### Scenario: 缺少发行日
 
-- **WHEN** a record does not include issuance date
-- **THEN** the system throws an exception instead of generating an event
+- **WHEN** 记录不包含发行日
+- **THEN** 系统抛出异常，而不生成事件

@@ -2,76 +2,76 @@
 
 ## Purpose
 
-TBD - created by archiving change a-share-ipo-subscription-calendar-generator. Update Purpose after archive.
+待定——由归档变更 a-share-ipo-subscription-calendar-generator 创建。归档后请更新 Purpose。
 
 ## Requirements
 
-### Requirement: Generate one issuance event per record
+### Requirement: 每条记录生成一个发行事件
 
-The system MUST generate exactly one calendar event per input record, using issuance date as the event date.
+系统 MUST 为每条输入记录生成恰好一个日历事件，并以发行日作为事件日期。
 
-#### Scenario: Valid issuance record
+#### Scenario: 有效的发行记录
 
-- **WHEN** a record includes issuance date
-- **THEN** the system creates one calendar event for that record
+- **WHEN** 记录包含发行日
+- **THEN** 系统为该记录创建一个日历事件
 
-#### Scenario: Missing issuance date
+#### Scenario: 缺少发行日
 
-- **WHEN** a record does not include issuance date
-- **THEN** the system throws an exception instead of generating an event
+- **WHEN** 记录不包含发行日
+- **THEN** 系统抛出异常，而不生成事件
 
-### Requirement: Use fixed non-all-day issuance time
+### Requirement: 使用固定的非全天发行时间
 
-The system MUST set event time to a fixed non-all-day window from `09:30` to `10:00` in system timezone.
+系统 MUST 将事件时间设置为系统时区下 `09:30` 至 `10:00` 的固定非全天时间窗口。
 
-#### Scenario: Event time assignment
+#### Scenario: 分配事件时间
 
-- **WHEN** an issuance event is generated
-- **THEN** `DTSTART` is set to `09:30` and `DTEND` is set to `10:00` on issuance date
+- **WHEN** 生成发行事件
+- **THEN** `DTSTART` 设为发行日的 `09:30`，`DTEND` 设为发行日的 `10:00`
 
-#### Scenario: Timezone handling
+#### Scenario: 时区处理
 
-- **WHEN** an event timestamp is generated
-- **THEN** the timestamp uses system timezone (expected `Asia/Shanghai`)
+- **WHEN** 生成事件时间戳
+- **THEN** 时间戳使用系统时区（预期为 `Asia/Shanghai`）
 
-### Requirement: Populate SUMMARY with instrument type prefix
+### Requirement: 使用标的类型前缀填充 SUMMARY
 
-The system MUST include instrument type abbreviation as prefix in SUMMARY.
+系统 MUST 在 SUMMARY 中包含标的类型简称作为前缀。
 
-#### Scenario: Stock event
+#### Scenario: 股票事件
 
-- **WHEN** a stock event is generated
-- **THEN** SUMMARY format is `【上/科/深/创/北】<name> <code>.<market>`
+- **WHEN** 生成股票事件
+- **THEN** SUMMARY 格式为 `【上/科/深/创/北】<name> <code>.<market>`
 
-#### Scenario: Bond event
+#### Scenario: 债券事件
 
-- **WHEN** a bond event is generated
-- **THEN** SUMMARY format is `【债】<name> <code>.<market>`
+- **WHEN** 生成债券事件
+- **THEN** SUMMARY 格式为 `【债】<name> <code>.<market>`
 
-#### Scenario: REITs event
+#### Scenario: REITs 事件
 
-- **WHEN** a reits event is generated
-- **THEN** SUMMARY format is `【REITs】<name> <code>.<market>`
+- **WHEN** 生成 REITs 事件
+- **THEN** SUMMARY 格式为 `【REITs】<name> <code>.<market>`
 
-### Requirement: Populate DESCRIPTION with fallback placeholder
+### Requirement: 使用回退占位符填充 DESCRIPTION
 
-The system MUST include issuance price, publication date, and listing date in event description, and MUST render missing description fields as `--`.
+系统 MUST 在事件描述中包含发行价、公布日和上市日，并 MUST 将缺失的描述字段渲染为 `--`。
 
-#### Scenario: Full description fields
+#### Scenario: 完整描述字段
 
-- **WHEN** price, publication date, and listing date are all present
-- **THEN** event description includes all actual values
+- **WHEN** 发行价、公布日和上市日均存在
+- **THEN** 事件描述包含全部实际值
 
-#### Scenario: Partial description fields
+#### Scenario: 部分描述字段
 
-- **WHEN** price, publication date, or listing date is missing
-- **THEN** the missing field is rendered as `--` in description
+- **WHEN** 发行价、公布日或上市日缺失
+- **THEN** 描述中缺失的字段渲染为 `--`
 
-### Requirement: Keep streams separated by instrument array
+### Requirement: 按标的数组保持流分离
 
-The system MUST keep stock, bond, and REITs event streams separated according to input arrays.
+系统 MUST 根据输入数组保持股票、债券和 REITs 事件流分离。
 
-#### Scenario: Mixed overall input
+#### Scenario: 混合整体输入
 
-- **WHEN** records exist in all three arrays
-- **THEN** event generation keeps three independent output streams without cross-array merge
+- **WHEN** 三个数组中均存在记录
+- **THEN** 事件生成保持三个独立的输出流，不进行跨数组合并

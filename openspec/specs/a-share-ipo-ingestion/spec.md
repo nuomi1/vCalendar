@@ -2,95 +2,95 @@
 
 ## Purpose
 
-Define the input data model and validation rules for A-share IPO subscription calendar generation.
+定义 A 股新股申购日历生成所依赖的输入数据模型、标的数据结构与字段校验规则，包括股票、债券和 REITs 三类标的的输入约定，以及发行日必填、证券代码格式校验和市场与标的类型推断等约束。
 
-## Input Model
+## 输入模型
 
-Instrument records are pre-normalized into three separate arrays: `stocks`, `bonds`, and `reits`.
+标的记录预先规范化为三个独立数组：`stocks`、`bonds` 和 `reits`。
 
-### Instrument Record Fields
+### 标的记录字段
 
-Each instrument record contains these fields:
+每条标的记录包含以下字段：
 
-| Field             | Type           | Required | Description |
-| ----------------- | -------------- | -------- | ----------- |
-| `name`            | string         | Yes      | 证券简称    |
-| `code`            | string         | Yes      | 证券代码    |
-| `issuanceDate`    | Date           | Yes      | 发行日      |
-| `issuancePrice`   | number \| null | No       | 发行价      |
-| `publicationDate` | Date \| null   | No       | 公布日      |
-| `listingDate`     | Date \| null   | No       | 上市日      |
+| 字段              | 类型           | 必填 | 说明     |
+| ----------------- | -------------- | ---- | -------- |
+| `name`            | string         | 是   | 证券简称 |
+| `code`            | string         | 是   | 证券代码 |
+| `issuanceDate`    | Date           | 是   | 发行日   |
+| `issuancePrice`   | number \| null | 否   | 发行价   |
+| `publicationDate` | Date \| null   | 否   | 公布日   |
+| `listingDate`     | Date \| null   | 否   | 上市日   |
 
-**Note:** `market` and `instrumentType` are **not** stored in the model. They are derived at export time by calling `inferMarket(code)` and `inferInstrumentType(code)` from `@nuomi1/utils/finance/security-code`.
+**注意：** 模型中**不**存储 `market` 和 `instrumentType`。它们在导出时通过调用 `@nuomi1/utils/finance/security-code` 的 `inferMarket(code)` 和 `inferInstrumentType(code)` 派生。
 
 ## Requirements
 
-### Requirement: Accept pre-normalized instrument arrays
+### Requirement: 接收预规范化的标的数组
 
-The system MUST accept already-prepared subscription datasets as three separate arrays: `stocks`, `bonds`, and `reits`, and process each array independently.
+系统 MUST 接收已准备好的申购数据集，将其作为 `stocks`、`bonds` 和 `reits` 三个独立数组，并分别独立处理每个数组。
 
-#### Scenario: Independent array processing
+#### Scenario: 独立处理数组
 
-- **WHEN** input includes `stocks`, `bonds`, and `reits` arrays
-- **THEN** each array is handled as an independent export stream without cross-array merge
+- **WHEN** 输入包含 `stocks`、`bonds` 和 `reits` 数组
+- **THEN** 每个数组都作为独立的导出流处理，不进行跨数组合并
 
-#### Scenario: Empty instrument array
+#### Scenario: 空的标的数组
 
-- **WHEN** one instrument array is empty
-- **THEN** the system still treats that array as a valid input stream
+- **WHEN** 某个标的数组为空
+- **THEN** 系统仍将该数组视为有效的输入流
 
-### Requirement: Enforce required issuance date field
+### Requirement: 强制要求发行日字段
 
-The system MUST require issuance date on every input record.
+系统 MUST 要求每条输入记录都包含发行日。
 
-#### Scenario: Issuance date present
+#### Scenario: 存在发行日
 
-- **WHEN** a record contains issuance date
-- **THEN** processing may continue for that record
+- **WHEN** 记录包含发行日
+- **THEN** 可以继续处理该记录
 
-#### Scenario: Issuance date missing
+#### Scenario: 缺少发行日
 
-- **WHEN** a record has no issuance date
-- **THEN** the system throws an exception
+- **WHEN** 记录没有发行日
+- **THEN** 系统抛出异常
 
-### Requirement: Reference inference rules for market/instrument type
+### Requirement: 引用市场与标的类型的推断规则
 
-Market and instrument type derivation MUST be governed by `@nuomi1/utils/finance/security-code`.
+市场与标的类型的派生 MUST 遵循 `@nuomi1/utils/finance/security-code`。
 
-#### Scenario: Market inference
+#### Scenario: 推断市场
 
-- **WHEN** market is needed during export
-- **THEN** call `inferMarket(code)` from `@nuomi1/utils/finance/security-code`
+- **WHEN** 导出期间需要确定市场
+- **THEN** 调用 `@nuomi1/utils/finance/security-code` 的 `inferMarket(code)`
 
-#### Scenario: Instrument type inference
+#### Scenario: 推断标的类型
 
-- **WHEN** instrument type is needed during export
-- **THEN** call `inferInstrumentType(code)` from `@nuomi1/utils/finance/security-code`
+- **WHEN** 导出期间需要确定标的类型
+- **THEN** 调用 `@nuomi1/utils/finance/security-code` 的 `inferInstrumentType(code)`
 
-### Requirement: Enforce six-digit security code format
+### Requirement: 强制要求六位证券代码格式
 
-The system MUST require every record's `code` to be a 6-digit numeric string before deriving market or instrument type; malformed or unrecognized codes MUST cause the system to throw an error.
+在派生市场或标的类型之前，系统 MUST 要求每条记录的 `code` 为 6 位数字字符串；格式错误或无法识别的代码 MUST 导致系统抛出错误。
 
-#### Scenario: Valid six-digit security code
+#### Scenario: 有效的六位证券代码
 
-- **WHEN** a record has a 6-digit numeric code matching a known prefix
-- **THEN** market and instrument type derivation succeeds
+- **WHEN** 记录的代码是匹配已知前缀的 6 位数字代码
+- **THEN** 市场与标的类型派生成功
 
-#### Scenario: Malformed security code
+#### Scenario: 格式错误的证券代码
 
-- **WHEN** a record's code is not exactly 6 digits
-- **THEN** the system throws an error and does not export that record
+- **WHEN** 记录的代码不是恰好 6 位数字
+- **THEN** 系统抛出错误且不导出该记录
 
-#### Scenario: Unrecognized security code
+#### Scenario: 无法识别的证券代码
 
-- **WHEN** a record's code has 6 digits but matches no known prefix
-- **THEN** the system throws an error and does not export that record
+- **WHEN** 记录的代码为 6 位数字但不匹配任何已知前缀
+- **THEN** 系统抛出错误且不导出该记录
 
-### Requirement: Reuse ofetch instance
+### Requirement: 复用 ofetch 实例
 
-The ofetch instance MUST be reused across all API calls to avoid repeated configuration overhead.
+ofetch 实例 MUST 在所有 API 调用之间复用，以避免重复的配置开销。
 
-#### Implementation
+#### 实现
 
 ```typescript
 /** 复用的 ofetch 实例 避免每个 API 调用都重新创建实例 */
@@ -100,16 +100,16 @@ const eastMoneyAPI = ofetch.create({
 });
 ```
 
-### Requirement: Shared query builder function
+### Requirement: 共享查询构建函数
 
-A common function SHOULD be used to build API query parameters, with only instrument-specific fields varying. The filter start date MUST be the first day (Sunday) of the week two weeks before the query date, applied consistently across all instrument types.
+SHOULD 使用一个公共函数构建 API 查询参数，仅标的特定字段发生变化。筛选起始日期 MUST 为查询日期前两周那一周的第一天（周日），并在所有标的类型间保持一致。
 
-#### Scenario: Filter window covers a full week range
+#### Scenario: 筛选窗口覆盖完整周范围
 
-- **WHEN** an API query is built at any point during a week
-- **THEN** the generated `filter` start date is the Sunday of the week that precedes the query date by two weeks
+- **WHEN** 在一周内的任意时间点构建 API 查询
+- **THEN** 生成的 `filter` 起始日期为查询日期前两周那一周的周日
 
-#### Implementation
+#### 实现
 
 ```typescript
 interface IPOQueryConfig {
@@ -149,11 +149,11 @@ function buildIPOQuery(config: IPOQueryConfig): Record<string, unknown> {
 }
 ```
 
-### Requirement: Type-safe API response wrapper
+### Requirement: 类型安全的 API 响应封装
 
-API responses MUST be wrapped in a type-safe interface.
+API 响应 MUST 封装在类型安全的接口中。
 
-#### Implementation
+#### 实现
 
 ```typescript
 interface EastMoneyResponse<T> {

@@ -2,107 +2,107 @@
 
 ## Purpose
 
-Define the rules for exporting IPO instrument records as canonical JSON files. JSON output uses the canonical-json library (RFC 8785 compliant) with alphabetical key sorting and 2-space indentation, containing both stored fields (name, code, dates, price) and derived fields (market, instrumentType).
+定义将 IPO 标的记录导出为规范 JSON 文件的规则。JSON 输出使用 canonical-json 库（符合 RFC 8785），按键字母顺序排序并使用 2 空格缩进，同时包含存储字段（name、code、日期、价格）和派生字段（market、instrumentType）。
 
 ## Requirements
 
-### Requirement: Use canonical-json library for serialization
+### Requirement: 使用 canonical-json 库进行序列化
 
-The system MUST use the `canonical-json` library for JSON serialization, which provides deterministic output compliant with RFC 8785 (JSON Canonicalization Scheme).
+系统 MUST 使用 `canonical-json` 库进行 JSON 序列化，该库提供符合 RFC 8785（JSON Canonicalization Scheme）的确定性输出。
 
-#### Scenario: Library usage
+#### Scenario: 库的使用
 
-- **WHEN** JSON serialization is required
-- **THEN** use `canonical-json` library with `space: 2` for 2-space indentation
+- **WHEN** 需要 JSON 序列化
+- **THEN** 使用 `canonical-json` 库并设置 `space: 2` 实现 2 空格缩进
 
-#### Scenario: RFC 8785 compliance
+#### Scenario: RFC 8785 合规
 
-- **WHEN** a JSON file is generated
-- **THEN** the output is RFC 8785 compliant with keys sorted in UTF-16 code unit order
+- **WHEN** 生成 JSON 文件
+- **THEN** 输出符合 RFC 8785，键按 UTF-16 代码单元顺序排序
 
-### Requirement: Export JSON with alphabetical key sorting
+### Requirement: 导出按键字母顺序排序的 JSON
 
-The system MUST export JSON with all keys sorted in alphabetical order (handled by canonical-json).
+系统 MUST 导出所有键按字母顺序排序的 JSON（由 canonical-json 处理）。
 
-#### Scenario: Key ordering
+#### Scenario: 键顺序
 
-- **WHEN** a JSON file is generated
-- **THEN** all object keys appear in alphabetical order
+- **WHEN** 生成 JSON 文件
+- **THEN** 所有对象键按字母顺序出现
 
-#### Scenario: Nested object ordering
+#### Scenario: 嵌套对象顺序
 
-- **WHEN** nested objects exist
-- **THEN** each object's keys are independently sorted alphabetically
+- **WHEN** 存在嵌套对象
+- **THEN** 每个对象的键各自按字母顺序排序
 
-### Requirement: Use 2-space indentation
+### Requirement: 使用 2 空格缩进
 
-The system MUST use exactly 2 spaces for JSON indentation (fixed internally, not configurable).
+系统 MUST 使用恰好 2 个空格作为 JSON 缩进（内部固定，不可配置）。
 
-#### Scenario: Indentation check
+#### Scenario: 缩进检查
 
-- **WHEN** a JSON file is serialized
-- **THEN** each indentation level uses exactly 2 spaces
+- **WHEN** 序列化 JSON 文件
+- **THEN** 每个缩进层级恰好使用 2 个空格
 
-#### Scenario: Internal configuration
+#### Scenario: 内部配置
 
-- **WHEN** the JSON serialization function is called
-- **THEN** indentation is fixed at 2 spaces, no indent parameter accepted
+- **WHEN** 调用 JSON 序列化函数
+- **THEN** 缩进固定为 2 个空格，不接受缩进参数
 
-### Requirement: Export JSON files by instrument
+### Requirement: 按标的导出 JSON 文件
 
-The system MUST export JSON files using names `zh_CN.stocks.json`, `zh_CN.bonds.json`, and `zh_CN.reits.json`.
+系统 MUST 使用名称 `zh_CN.stocks.json`、`zh_CN.bonds.json` 和 `zh_CN.reits.json` 导出 JSON 文件。
 
-#### Scenario: Full JSON export execution
+#### Scenario: 完整 JSON 导出执行
 
-- **WHEN** the export job runs with records available for all three instrument types
-- **THEN** the system produces three JSON files: `zh_CN.stocks.json`, `zh_CN.bonds.json`, `zh_CN.reits.json`
+- **WHEN** 导出任务运行时三种标的类型均有可用记录
+- **THEN** 系统生成三个 JSON 文件：`zh_CN.stocks.json`、`zh_CN.bonds.json`、`zh_CN.reits.json`
 
-#### Scenario: No data for one instrument
+#### Scenario: 某种标的无数据
 
-- **WHEN** one instrument type has no records
-- **THEN** the JSON exports as an empty array `[]`
+- **WHEN** 某种标的类型没有记录
+- **THEN** JSON 导出为空数组 `[]`
 
-### Requirement: Export valid JSON structure per instrument
+### Requirement: 为每种标的导出有效的 JSON 结构
 
-The system MUST export JSON arrays for each instrument type.
+系统 MUST 为每种标的类型导出 JSON 数组。
 
-#### Scenario: Full export with events
+#### Scenario: 包含事件的完整导出
 
-- **WHEN** export runs with records available
-- **THEN** JSON contains an array of event objects
+- **WHEN** 导出运行时存在可用记录
+- **THEN** JSON 包含事件对象数组
 
-#### Scenario: Empty instrument JSON
+#### Scenario: 空标的 JSON
 
-- **WHEN** one instrument type has no records
-- **THEN** the JSON exports as an empty array `[]`
+- **WHEN** 某种标的类型没有记录
+- **THEN** JSON 导出为空数组 `[]`
 
-### Requirement: Preserve event data mapping
+### Requirement: 保留事件数据映射
 
-The system MUST map each input record to a JSON object with consistent field names.
+系统 MUST 将每条输入记录映射为字段名一致的 JSON 对象。
 
-#### Input/Output Type Mapping
+#### 输入/输出类型映射
 
-Input records (from `a-share-ipo-ingestion`) use `Date | null` types. When exported to JSON, date fields are converted to `string | null` via `formatDate()`.
+输入记录（来自 `a-share-ipo-ingestion`）使用 `Date | null` 类型。导出为 JSON 时，日期字段通过 `formatDate()` 转换为 `string | null`。
 
-#### Scenario: Model fields (stored)
+#### Scenario: 模型字段（存储）
 
-- **WHEN** a record is exported to JSON
-- **THEN** the JSON object contains model fields:
-  - `name`: string - 证券简称
-  - `code`: string - 证券代码
-  - `issuanceDate`: string | null - 发行日 (Date → string via formatDate())
-  - `issuancePrice`: number | null - 发行价（round via roundPrice()）
-  - `publicationDate`: string | null - 公布日 (Date | null → string | null via formatDate())
-  - `listingDate`: string | null - 上市日 (Date | null → string | null via formatDate())
+- **WHEN** 记录导出为 JSON
+- **THEN** JSON 对象包含模型字段：
+  - `name`：string - 证券简称
+  - `code`：string - 证券代码
+  - `issuanceDate`：string | null - 发行日（通过 formatDate() 将 Date 转为 string）
+  - `issuancePrice`：number | null - 发行价（通过 roundPrice() 取整）
+  - `publicationDate`：string | null - 公布日（通过 formatDate() 将 Date | null 转为 string | null）
+  - `listingDate`：string | null - 上市日（通过 formatDate() 将 Date | null 转为 string | null）
 
-#### Scenario: Derived fields (computed)
+#### Scenario: 派生字段（计算）
 
-- **WHEN** a record is exported to JSON
-- **THEN** the JSON object contains derived fields:
-  - `market`: string - 市场 (calls `inferMarket(code)` from `@nuomi1/utils/finance/security-code`)
-  - `instrumentType`: string - 标的类型 (calls `inferInstrumentType(code)` from `@nuomi1/utils/finance/security-code`)
+- **WHEN** 记录导出为 JSON
+- **THEN** JSON 对象包含派生字段：
+  - `market`：string - 市场（调用 `@nuomi1/utils/finance/security-code` 的 `inferMarket(code)`）
+  - `instrumentType`：string - 标的类型（调用 `@nuomi1/utils/finance/security-code` 的 `inferInstrumentType(code)`）
 
-#### Scenario: Missing optional fields
+#### Scenario: 缺失可选字段
 
-- **WHEN** optional fields are missing in input
-- **THEN** the JSON field value is `null`
+- **WHEN** 输入中缺少可选字段
+- **THEN** JSON 字段值为 `null`
