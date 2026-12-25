@@ -1,3 +1,4 @@
+import { inferInstrumentType, inferMarket } from "@nuomi1/utils/finance/security-code";
 import { stringify } from "@nuomi1/utils/json/canonical-json";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
@@ -5,120 +6,12 @@ import { ICalCalendar } from "ical-generator";
 import * as math from "mathjs";
 import { ofetch } from "ofetch";
 
-import type {
-  BondIPOData,
-  IPORecord,
-  InstrumentType,
-  Market,
-  REITsIPOData,
-  StockIPOData,
-} from "./types";
+import type { BondIPOData, IPORecord, REITsIPOData, StockIPOData } from "./types";
 
 dayjs.extend(utc);
 
 /** 价格小数位数 */
 const FRACTION_DIGITS = 2;
-
-// ============================================================================
-// 代码前缀查找表
-// ============================================================================
-
-/** 代码前缀规则 */
-interface CodePrefixRule {
-  /** 代码前缀 */
-  prefix: string;
-  /** 所属市场 */
-  market: Market;
-  /** 证券类型 */
-  instrumentType: InstrumentType;
-}
-
-/**
- * 代码前缀查找表 按前缀长度降序排列，确保匹配时优先使用更长的前缀
- *
- * 数据来源：
- *
- * - 上交所：上海证券交易所证券交易业务指南第4号——证券代码段分配指南（2026年第1次修订）
- *   https://www.sse.com.cn/lawandrules/guide/stock/jyglywznylc/zn/c/c_20260313_10811730.shtml
- * - 深交所：深圳证券交易所证券代码区间表（2026年3月修订）
- *   https://www.szse.cn/marketServices/technicalservice/doc/P020260306733846760075.pdf
- * - 北交所：北京证券交易所 全国中小企业股份转让系统证券代码、证券简称编制指引（2024年4月22日施行） https://www.bse.cn/jygl_list/200021626.html
- */
-const CODE_PREFIX_RULES: CodePrefixRule[] = [
-  // 上交所 - 主板 (600, 601, 603, 605)
-  { instrumentType: "上", market: "SH", prefix: "600" },
-  { instrumentType: "上", market: "SH", prefix: "601" },
-  { instrumentType: "上", market: "SH", prefix: "603" },
-  { instrumentType: "上", market: "SH", prefix: "605" },
-  // 上交所 - 科创板 (688, 689)
-  { instrumentType: "科", market: "SH", prefix: "688" },
-  { instrumentType: "科", market: "SH", prefix: "689" },
-  // 上交所 - 可转债 (110, 111, 113, 118)
-  { instrumentType: "债", market: "SH", prefix: "110" },
-  { instrumentType: "债", market: "SH", prefix: "111" },
-  { instrumentType: "债", market: "SH", prefix: "113" },
-  { instrumentType: "债", market: "SH", prefix: "118" },
-  // 上交所 - REITs (508)
-  { instrumentType: "REITs", market: "SH", prefix: "508" },
-  // 深交所 - 主板 (000, 001, 002, 003, 004)
-  { instrumentType: "深", market: "SZ", prefix: "000" },
-  { instrumentType: "深", market: "SZ", prefix: "001" },
-  { instrumentType: "深", market: "SZ", prefix: "002" },
-  { instrumentType: "深", market: "SZ", prefix: "003" },
-  { instrumentType: "深", market: "SZ", prefix: "004" },
-  // 深交所 - 创业板 (300-309)
-  { instrumentType: "创", market: "SZ", prefix: "300" },
-  { instrumentType: "创", market: "SZ", prefix: "301" },
-  { instrumentType: "创", market: "SZ", prefix: "302" },
-  { instrumentType: "创", market: "SZ", prefix: "303" },
-  { instrumentType: "创", market: "SZ", prefix: "304" },
-  { instrumentType: "创", market: "SZ", prefix: "305" },
-  { instrumentType: "创", market: "SZ", prefix: "306" },
-  { instrumentType: "创", market: "SZ", prefix: "307" },
-  { instrumentType: "创", market: "SZ", prefix: "308" },
-  { instrumentType: "创", market: "SZ", prefix: "309" },
-  // 深交所 - 可转债 (123, 127, 128)
-  { instrumentType: "债", market: "SZ", prefix: "123" },
-  { instrumentType: "债", market: "SZ", prefix: "127" },
-  { instrumentType: "债", market: "SZ", prefix: "128" },
-  // 深交所 - REITs (180, 181)
-  { instrumentType: "REITs", market: "SZ", prefix: "180" },
-  { instrumentType: "REITs", market: "SZ", prefix: "181" },
-  // 北交所 - 股票 (92)
-  { instrumentType: "北", market: "BJ", prefix: "92" },
-  // 北交所 - 可转债 (810)
-  { instrumentType: "债", market: "BJ", prefix: "810" },
-];
-
-/**
- * 根据证券代码推断所属交易所市场。
- *
- * @param code - 证券代码
- * @returns 市场标识：'SH' 上交所、'SZ' 深交所、'BJ' 北交所
- * @throws 无法识别的证券代码时抛出 Error
- */
-export function inferMarket(code: string): Market {
-  const rule = CODE_PREFIX_RULES.find((r) => code.startsWith(r.prefix));
-  if (!rule) {
-    throw new Error(`无法识别的证券代码: ${code}`);
-  }
-  return rule.market;
-}
-
-/**
- * 根据证券代码推断证券类型。
- *
- * @param code - 证券代码
- * @returns 证券类型标识：'上' 上交所、'科' 科创板、'深' 深交所、'创' 创业板、'北' 北交所、'债' 债券、'REITs' REITs
- * @throws 无法识别的证券代码时抛出 Error
- */
-export function inferInstrumentType(code: string): InstrumentType {
-  const rule = CODE_PREFIX_RULES.find((r) => code.startsWith(r.prefix));
-  if (!rule) {
-    throw new Error(`无法识别的证券代码: ${code}`);
-  }
-  return rule.instrumentType;
-}
 
 /**
  * 格式化日期为 YYYY-MM-DD 字符串。
