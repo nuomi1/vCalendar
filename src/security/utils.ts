@@ -6,7 +6,7 @@ import { ICalCalendar } from "ical-generator";
 import * as math from "mathjs";
 import { ofetch } from "ofetch";
 
-import type { BondIPOData, IPORecord, REITsIPOData, StockIPOData } from "./types";
+import type { BondIPOData, IPORecord, IPORecordInput, REITsIPOData, StockIPOData } from "./types";
 
 dayjs.extend(utc);
 
@@ -117,7 +117,6 @@ export function createICS(records: IPORecord[], category: string): string {
   calendar.name(`新股申购 - ${category}`);
 
   for (const record of records) {
-    const id = getUID(record);
     const start = dayjs(record.issuanceDate).hour(9).minute(30).second(0);
     const end = dayjs(record.issuanceDate).hour(10).minute(0).second(0);
     const stamp = dayjs(record.issuanceDate).utc().hour(0).minute(0).second(0);
@@ -128,7 +127,7 @@ export function createICS(records: IPORecord[], category: string): string {
       description: description,
       end: end,
       floating: true,
-      id: id,
+      id: record.id,
       stamp: stamp,
       start: start,
       summary: summary,
@@ -136,18 +135,6 @@ export function createICS(records: IPORecord[], category: string): string {
   }
 
   return calendar.toString();
-}
-
-/**
- * 生成唯一标识符（证券代码+市场）。
- *
- * @param record - IPO 记录
- * @returns 唯一标识符，如 '600000.SH'
- */
-export function getUID(record: IPORecord): string {
-  const code = record.code;
-  const market = inferMarket(code);
-  return `${code}.${market}`;
 }
 
 // ============================================================================
@@ -232,12 +219,12 @@ function buildIPOQuery(config: IPOQueryConfig): Record<string, unknown> {
 // ============================================================================
 
 /**
- * 将股票 IPO 原始数据转换为 IPORecord。
+ * 将股票 IPO 原始数据转换为 IPORecordInput。
  *
  * @param data - 股票 IPO 原始数据
- * @returns IPORecord
+ * @returns IPORecordInput
  */
-function convertStockIPO(data: StockIPOData): IPORecord {
+function convertStockIPO(data: StockIPOData): IPORecordInput {
   return {
     code: data.SECURITY_CODE,
     issuanceDate: parseDate(data.APPLY_DATE),
@@ -249,12 +236,12 @@ function convertStockIPO(data: StockIPOData): IPORecord {
 }
 
 /**
- * 将可转债 IPO 原始数据转换为 IPORecord。
+ * 将可转债 IPO 原始数据转换为 IPORecordInput。
  *
  * @param data - 可转债 IPO 原始数据
- * @returns IPORecord
+ * @returns IPORecordInput
  */
-function convertBondIPO(data: BondIPOData): IPORecord {
+function convertBondIPO(data: BondIPOData): IPORecordInput {
   return {
     code: data.SECURITY_CODE,
     issuanceDate: parseDate(data.PUBLIC_START_DATE),
@@ -266,12 +253,12 @@ function convertBondIPO(data: BondIPOData): IPORecord {
 }
 
 /**
- * 将 REITs IPO 原始数据转换为 IPORecord。
+ * 将 REITs IPO 原始数据转换为 IPORecordInput。
  *
  * @param data - REITs IPO 原始数据
- * @returns IPORecord
+ * @returns IPORecordInput
  */
-function convertREITsIPO(data: REITsIPOData): IPORecord {
+function convertREITsIPO(data: REITsIPOData): IPORecordInput {
   return {
     code: data.SECURITY_CODE,
     issuanceDate: parseDate(data.SUBSCRIBE_START_DATE),
@@ -295,9 +282,9 @@ interface EastMoneyResponse<T> {
 /**
  * 从东方财富获取股票 IPO 数据。
  *
- * @returns IPORecord 数组
+ * @returns IPORecordInput 数组
  */
-export async function fetchStockIPO(): Promise<IPORecord[]> {
+export async function fetchStockIPO(): Promise<IPORecordInput[]> {
   const json = await eastMoneyAPI<EastMoneyResponse<StockIPOData>>("/data/v1/get", {
     query: buildIPOQuery(STOCK_IPO_CONFIG),
   });
@@ -307,9 +294,9 @@ export async function fetchStockIPO(): Promise<IPORecord[]> {
 /**
  * 从东方财富获取可转债 IPO 数据。
  *
- * @returns IPORecord 数组
+ * @returns IPORecordInput 数组
  */
-export async function fetchBondIPO(): Promise<IPORecord[]> {
+export async function fetchBondIPO(): Promise<IPORecordInput[]> {
   const json = await eastMoneyAPI<EastMoneyResponse<BondIPOData>>("/data/v1/get", {
     query: buildIPOQuery(BOND_IPO_CONFIG),
   });
@@ -319,9 +306,9 @@ export async function fetchBondIPO(): Promise<IPORecord[]> {
 /**
  * 从东方财富获取 REITs IPO 数据。
  *
- * @returns IPORecord 数组
+ * @returns IPORecordInput 数组
  */
-export async function fetchREITsIPO(): Promise<IPORecord[]> {
+export async function fetchREITsIPO(): Promise<IPORecordInput[]> {
   const json = await eastMoneyAPI<EastMoneyResponse<REITsIPOData>>("/data/v1/get", {
     query: buildIPOQuery(REITS_IPO_CONFIG),
   });

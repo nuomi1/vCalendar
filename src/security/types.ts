@@ -1,28 +1,75 @@
+import { inferInstrumentType, inferMarket } from "@nuomi1/utils/finance/security-code";
+import { withComputedProperty } from "@nuomi1/utils/object/with-computed-property";
+import { z } from "zod";
+
 /** IPO 记录（股票/债券/REITs 发行信息） */
-export interface IPORecord {
-  /** 证券名称 */
-  name: string;
-  /** 证券代码 */
-  code: string;
-  /** 发行日（申购日） */
-  issuanceDate: Date;
-  /** 发行价（元） */
-  issuancePrice: number | null;
-  /** 公布日（中签结果公布日） */
-  publicationDate: Date | null;
-  /** 上市日 */
-  listingDate: Date | null;
-}
+export const IPORecordSchema = z
+  .object({
+    /** 证券代码 */
+    code: z.string(),
+    /** 发行日（申购日） */
+    issuanceDate: z.date(),
+    /** 发行价（元） */
+    issuancePrice: z.number().nullable(),
+    /** 上市日 */
+    listingDate: z.date().nullable(),
+    /** 证券名称 */
+    name: z.string(),
+    /** 公布日（中签结果公布日） */
+    publicationDate: z.date().nullable(),
+  })
+  .superRefine((record, ctx) => {
+    try {
+      inferMarket(record.code);
+      inferInstrumentType(record.code);
+    } catch (error) {
+      ctx.addIssue({
+        code: "custom",
+        message: error instanceof Error ? error.message : String(error),
+        path: ["code"],
+      });
+    }
+  })
+  .transform((record) =>
+    withComputedProperty(record, "id", (r) => `${r.code}.${inferMarket(r.code)}`),
+  );
+
+/** IPO 记录输入类型（解析前） */
+export type IPORecordInput = z.input<typeof IPORecordSchema>;
+
+/** IPO 记录输出类型（解析后，包含派生 id） */
+export type IPORecord = z.infer<typeof IPORecordSchema>;
+
+/** 按流校验重复 id 的 IPO 记录数组 */
+const IPORecordListSchema = z.array(IPORecordSchema).superRefine((records, ctx) => {
+  const seen = new Set<string>();
+  for (const [index, record] of records.entries()) {
+    if (seen.has(record.id)) {
+      ctx.addIssue({
+        code: "custom",
+        message: `ID 重复：${record.id}`,
+        path: [index, "id"],
+      });
+    }
+    seen.add(record.id);
+  }
+});
 
 /** 输入数据容器 */
-export interface InputData {
-  /** 股票 IPO 记录 */
-  stocks: IPORecord[];
+export const InputDataSchema = z.object({
   /** 债券 IPO 记录 */
-  bonds: IPORecord[];
+  bonds: IPORecordListSchema,
   /** REITs IPO 记录 */
-  reits: IPORecord[];
-}
+  reits: IPORecordListSchema,
+  /** 股票 IPO 记录 */
+  stocks: IPORecordListSchema,
+});
+
+/** 输入数据输入类型（解析前） */
+export type InputDataInput = z.input<typeof InputDataSchema>;
+
+/** 输入数据输出类型（解析后） */
+export type InputData = z.infer<typeof InputDataSchema>;
 
 /** 股票 IPO 原始数据（东方财富 RPTA_APP_IPOAPPLY） */
 export interface StockIPOData {
