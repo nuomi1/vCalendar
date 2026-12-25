@@ -99,8 +99,8 @@ Input records (from `a-share-ipo-ingestion`) use `Date | null` types. When expor
 
 - **WHEN** a record is exported to JSON
 - **THEN** the JSON object contains derived fields:
-  - `market`: string - 市场 (calls `inferMarket(code)` from `inference-rules`)
-  - `instrumentType`: string - 标的类型 (calls `inferInstrumentType(code)` from `inference-rules`)
+  - `market`: string - 市场 (calls `inferMarket(code)` from `@nuomi1/utils/finance/security-code`)
+  - `instrumentType`: string - 标的类型 (calls `inferInstrumentType(code)` from `@nuomi1/utils/finance/security-code`)
 
 #### Scenario: Missing optional fields
 

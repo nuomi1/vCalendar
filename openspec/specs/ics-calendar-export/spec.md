@@ -153,7 +153,7 @@ The system MUST render missing description fields as `--` in ICS event descripti
 
 ### Requirement: Format SUMMARY with instrument type prefix
 
-The system MUST format SUMMARY as `【类型简称】名称 代码.市场`, where market and instrument type are derived from `inference-rules`.
+The system MUST format SUMMARY as `【类型简称】名称 代码.市场`, where market and instrument type are derived from `@nuomi1/utils/finance/security-code`.
 
 #### Scenario: Stock summary format
 
