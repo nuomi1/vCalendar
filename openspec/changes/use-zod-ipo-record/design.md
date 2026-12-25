@@ -59,8 +59,8 @@ export type IPORecord = z.infer<typeof IPORecordSchema>;
 
 ### 2. 校验规则全部放在 schema 内
 
-- **字段类型**：`name` 为非空字符串，价格与日期字段使用 `nullable()`，`issuanceDate` 为必填 `Date`。
-- **发行日有效性**：`issuanceDate` 除了 `z.date()` 外，通过 `superRefine` 拒绝 Invalid Date，issue 路径为 `issuanceDate`，消息保留 `发行日缺失：<code>`；字段缺失时由 zod 类型校验失败。
+- **字段类型**：`name` 为字符串，价格与日期字段使用 `nullable()`，`issuanceDate` 为必填有效 `Date`。
+- **发行日有效性**：`issuanceDate` 使用 `z.date()`，zod v4 会同时拒绝字段缺失与 Invalid Date，产生路径为 `issuanceDate` 的类型校验 issue；不额外编写发行日 `superRefine`。
 - **证券代码**：`code` 通过 `superRefine` 调用上游 `inferMarket` / `inferInstrumentType`（try/catch 转化为 zod issue），复用上游的 6 位数字与已知前缀校验及其错误文案 `Invalid security code` / `Unknown security code`，不重复实现规则表。校验在 `.transform()` 之前执行，保证 `id` getter 调用 `inferMarket` 时不会因非法代码失败。
 - **重复 `id`**：定义数组级 schema（`z.array(IPORecordSchema).superRefine(...)`），解析后的记录直接读取派生 `record.id` 检查同一数组内重复，重复时添加 issue，消息为 `ID 重复：<id>`。`InputDataSchema` 的每个数组字段独立应用该 schema，天然保持流间独立。
 
@@ -95,7 +95,7 @@ export type IPORecord = z.infer<typeof IPORecordSchema>;
 - [`id` 为非枚举属性，对象展开或 `JSON.stringify` 会丢失] → 这是预期行为（不进入 JSON 导出）；需要 `id` 的代码直接读取 `record.id`，解析后的 `InputData` 才流入导出函数。
 - [`id` getter 内部调用 `inferMarket`，若绕过 schema 手工构造对象并读取 `id` 可能抛错] → 运行时入口统一经过 `InputDataSchema.parse`；测试夹具同样通过 schema 构造。
 - [证券代码在 schema 中通过 try/catch 调用上游函数，catch 后错误文本透传] → 使用 zod issue message 透传上游 message，保持与现有错误文案一致；若上游调整文案，本地无需改动。
-- [字段缺失（`issuanceDate: undefined`）与 Invalid Date 的 issue 消息不同] → 两者均使解析失败且 issue 路径包含 `issuanceDate`；测试覆盖缺少字段与无效日期两种场景。
+- [发行日缺失与 Invalid Date 的报错为 zod 默认英文消息] → 两者均使解析失败且 issue 路径包含 `issuanceDate`；测试覆盖缺少字段与无效日期两种场景，规格只要求抛出异常。
 
 ## Migration Plan
 

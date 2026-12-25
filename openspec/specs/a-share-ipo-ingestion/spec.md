@@ -21,6 +21,8 @@
 | `publicationDate` | Date \| null   | 否   | 公布日   |
 | `listingDate`     | Date \| null   | 否   | 上市日   |
 
+`IPORecord` 与 `InputData` 由 `src/security/types.ts` 中的 zod schema（`IPORecordSchema`、`InputDataSchema`）定义，类型由 `z.infer` / `z.input` 推导，分别对应解析后的输出类型与解析前的输入类型（`IPORecordInput`、`InputDataInput`）。解析输入时执行字段类型、发行日有效性、证券代码格式与同流重复 `id` 校验，并通过 `@nuomi1/utils/object/with-computed-property` 的 `withComputedProperty` 派生只读非枚举 `id`（`<code>.<market>`），该属性不参与 JSON 序列化。
+
 **注意：** 模型中**不**存储 `market` 和 `instrumentType`。它们在导出时通过调用 `@nuomi1/utils/finance/security-code` 的 `inferMarket(code)` 和 `inferInstrumentType(code)` 派生。
 
 ## Requirements
