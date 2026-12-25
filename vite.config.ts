@@ -6,10 +6,7 @@ export default defineConfig({
     ...fmt,
     ignorePatterns: [...fmt.ignorePatterns, "zh_CN.*.json", "zh_CN.*.ics"],
   },
-  lint: {
-    ...lint,
-    ignorePatterns: [...lint.ignorePatterns],
-  },
+  lint,
   staged: {
     "*": "vp check --fix",
   },
