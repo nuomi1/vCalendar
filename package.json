@@ -6,7 +6,7 @@
     "prepare": "vp config"
   },
   "dependencies": {
-    "@nuomi1/utils": "^0.0.5",
+    "@nuomi1/utils": "^0.0.8",
     "canonical-json": "^0.4.0",
     "citty": "^0.2.2",
     "dayjs": "^1.11.23",
@@ -18,13 +18,13 @@
   "devDependencies": {
     "@nuomi1/config": "^0.0.5",
     "@types/bun": "1.5.0",
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
-    "vite-plus": "1.11.1"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
+    "vite-plus": "1.12.0"
   },
   "peerDependencies": {
     "typescript": "^7.1.2"
   },
   "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000"
   }
 }
