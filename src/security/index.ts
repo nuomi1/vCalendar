@@ -1,4 +1,4 @@
-import { defineCommand } from "@nuomi1/utils/citty/define-command";
+import { defineCommand } from "@nuomi1/utils/citty";
 import { runMain } from "citty";
 import { z } from "zod";
 

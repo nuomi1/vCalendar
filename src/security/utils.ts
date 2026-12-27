@@ -1,4 +1,4 @@
-import { inferInstrumentType, inferMarket } from "@nuomi1/utils/finance/security-code";
+import { inferInstrumentType, inferMarket } from "@nuomi1/utils/finance";
 import { stringify } from "@nuomi1/utils/json/canonical-json";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";

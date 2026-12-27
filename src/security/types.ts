@@ -1,5 +1,5 @@
-import { inferInstrumentType, inferMarket } from "@nuomi1/utils/finance/security-code";
-import { withComputedProperty } from "@nuomi1/utils/object/with-computed-property";
+import { inferInstrumentType, inferMarket } from "@nuomi1/utils/finance";
+import { withComputedProperty } from "@nuomi1/utils/object";
 import { z } from "zod";
 
 /** IPO 记录（股票/债券/REITs 发行信息） */
