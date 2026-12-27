@@ -2,8 +2,8 @@
 
 ## 1. 提取生成模块
 
-- [ ] 1.1 新建 `src/security/generate.ts`，迁入 `exportICS`、`exportJSON`、`generateCalendar`：写文件改用 `node:fs/promises` 的 `writeFile`，路径改用 `node:path` 的 `join`，`generateCalendar` 增加可选参数 `outputDir = "."`，三个函数均导出；验证 `vp check` 通过
-- [ ] 1.2 精简 `src/security/index.ts` 仅保留 `main` 与 `await runMain(main)`，从 `@/src/security/generate` 导入 `generateCalendar`；验证 `vp check` 通过且文件中不再定义导出/生成函数
+- [x] 1.1 新建 `src/security/generate.ts`，迁入 `exportICS`、`exportJSON`、`generateCalendar`：写文件改用 `node:fs/promises` 的 `writeFile`，路径改用 `node:path` 的 `join`，`generateCalendar` 增加可选参数 `outputDir = "."`，三个函数均导出；验证 `vp check` 通过
+- [x] 1.2 精简 `src/security/index.ts` 仅保留 `main` 与 `await runMain(main)`，从 `@/src/security/generate` 导入 `generateCalendar`；验证 `vp check` 通过且文件中不再定义导出/生成函数
 
 ## 2. 测试拆分与新增
 
