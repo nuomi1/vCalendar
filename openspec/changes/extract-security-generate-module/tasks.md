@@ -7,8 +7,8 @@
 
 ## 2. 测试拆分与新增
 
-- [ ] 2.1 将 `tests/security/index.test.ts` 拆分为 `tests/security/types.test.ts`（schema 校验用例）与 `tests/security/utils.test.ts`（格式化与 `createICS`/`createJSON` 用例）并删除旧文件；验证 `vp test` 现有用例全部通过
-- [ ] 2.2 新增 `tests/security/generate.test.ts`，使用 `mkdtemp(join(tmpdir(), "vcalendar-"))` 临时目录测试 `exportICS`、`exportJSON` 写入内容以及 `generateCalendar` 生成 `zh_CN.{stocks,bonds,reits}.{ics,json}` 共 6 个文件（`try/finally` 清理）；验证 `vp test` 通过且仓库根目录不产生 `zh_CN.*` 文件
+- [x] 2.1 将 `tests/security/index.test.ts` 拆分为 `tests/security/types.test.ts`（schema 校验用例）与 `tests/security/utils.test.ts`（格式化与 `createICS`/`createJSON` 用例）并删除旧文件；验证 `vp test` 现有用例全部通过
+- [x] 2.2 新增 `tests/security/generate.test.ts`，使用 `mkdtemp(join(tmpdir(), "vcalendar-"))` 临时目录测试 `exportICS`、`exportJSON` 写入内容以及 `generateCalendar` 生成 `zh_CN.{stocks,bonds,reits}.{ics,json}` 共 6 个文件（`try/finally` 清理）；验证 `vp test` 通过且仓库根目录不产生 `zh_CN.*` 文件
 
 ## 3. 集成验证
 
