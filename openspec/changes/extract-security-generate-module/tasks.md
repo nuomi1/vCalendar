@@ -12,8 +12,8 @@
 
 ## 3. 集成验证
 
-- [ ] 3.1 运行 `vp check` 与 `vp test` 全部通过
-- [ ] 3.2 运行 `bun run src/security/index.ts --help` 验证 CLI 入口与 `main` 命令定义仍正常加载且不写入文件
+- [x] 3.1 运行 `vp check` 与 `vp test` 全部通过
+- [x] 3.2 运行 `bun run src/security/index.ts --help` 验证 CLI 入口与 `main` 命令定义仍正常加载且不写入文件
 
 ## Workflow follow-up
 
