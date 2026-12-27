@@ -6,7 +6,13 @@ import { ICalCalendar } from "ical-generator";
 import * as math from "mathjs";
 import { ofetch } from "ofetch";
 
-import type { BondIPOData, IPORecord, IPORecordInput, REITsIPOData, StockIPOData } from "./types";
+import type {
+  BondIPOData,
+  IPORecord,
+  IPORecordInput,
+  REITsIPOData,
+  StockIPOData,
+} from "@/src/security/types";
 
 dayjs.extend(utc);
 

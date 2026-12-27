@@ -1,6 +1,7 @@
 {
   "name": "vcalendar",
   "type": "module",
+  "module": "src/security/index.ts",
   "scripts": {
     "clean": "rm -rf bun.lock node_modules",
     "prepare": "vp config"

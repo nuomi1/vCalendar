@@ -1,8 +1,14 @@
 import { describe, expect, test } from "vite-plus/test";
 
-import { IPORecordSchema, InputDataSchema } from "./types";
-import type { IPORecord, IPORecordInput } from "./types";
-import { createICS, createJSON, formatDate, formatDescription, formatSummary } from "./utils";
+import { IPORecordSchema, InputDataSchema } from "@/src/security/types";
+import type { IPORecord, IPORecordInput } from "@/src/security/types";
+import {
+  createICS,
+  createJSON,
+  formatDate,
+  formatDescription,
+  formatSummary,
+} from "@/src/security/utils";
 
 function createRecord(overrides: Partial<IPORecordInput> = {}): IPORecord {
   return IPORecordSchema.parse({

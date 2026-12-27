@@ -2,9 +2,15 @@ import { defineCommand } from "@nuomi1/utils/citty";
 import { runMain } from "citty";
 import { z } from "zod";
 
-import { InputDataSchema } from "./types";
-import type { IPORecord, InputDataInput } from "./types";
-import { createICS, createJSON, fetchBondIPO, fetchREITsIPO, fetchStockIPO } from "./utils";
+import { InputDataSchema } from "@/src/security/types";
+import type { IPORecord, InputDataInput } from "@/src/security/types";
+import {
+  createICS,
+  createJSON,
+  fetchBondIPO,
+  fetchREITsIPO,
+  fetchStockIPO,
+} from "@/src/security/utils";
 
 /**
  * 将 IPO 记录导出为 ICS 日历文件。
