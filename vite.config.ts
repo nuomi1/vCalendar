@@ -1,5 +1,3 @@
-import { URL, fileURLToPath } from "node:url";
-
 import { fmt, lint } from "@nuomi1/config";
 import { defineConfig } from "vite-plus";
 
@@ -11,7 +9,7 @@ export default defineConfig({
   lint,
   resolve: {
     alias: {
-      "@": fileURLToPath(new URL(".", import.meta.url)),
+      "@": import.meta.dirname,
     },
   },
   staged: {
