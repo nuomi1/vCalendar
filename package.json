@@ -7,7 +7,7 @@
     "prepare": "vp config"
   },
   "dependencies": {
-    "@nuomi1/utils": "^0.0.8",
+    "@nuomi1/utils": "^0.1.1",
     "canonical-json": "^0.4.0",
     "citty": "^0.2.2",
     "dayjs": "^1.11.23",
